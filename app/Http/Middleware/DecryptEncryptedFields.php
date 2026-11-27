@@ -19,6 +19,7 @@ class DecryptEncryptedFields
         'answer_hi',
         'content',
         'content_hi',
+        'embed_code',
     ];
 
     /**

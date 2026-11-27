@@ -328,7 +328,7 @@
         }
 
         // Global Auto-Encryption for AJAX Requests
-        const globalEncryptedFields = ['description', 'description_hi', 'answer', 'answer_hi', 'content', 'content_hi'];
+        const globalEncryptedFields = ['description', 'description_hi', 'answer', 'answer_hi', 'content', 'content_hi', 'embed_code'];
 
         async function encryptPayloadData(data) {
             if (!data || !window.encryptionKey) return;

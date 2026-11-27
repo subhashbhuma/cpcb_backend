@@ -120,6 +120,9 @@ return [
                 // ADD THESE
                 'video[src|type|width|height|poster|preload|controls|autoplay|loop|muted|playsinline|style|class]',
                 'source[src|type]',
+
+                // Iframes (Google Maps, YouTube, etc.)
+                'iframe[src|width|height|frameborder|style|class]',
             ]),
 
             // Comprehensive CSS properties for design flexibility
@@ -195,10 +198,11 @@ return [
             ]),
 
             // Enhanced configuration options
-            'HTML.SafeIframe' => false, // Keep iframes blocked for security
+            'HTML.SafeIframe' => true, // Allow safe iframes like Google Maps and YouTube
+            'URI.SafeIframeRegexp' => '%^(https?:)?//(www\.google\.com/maps|maps\.google\.com|www\.youtube\.com/embed/|player\.vimeo\.com/video/)%',
             'HTML.SafeObject' => false, // Keep objects blocked for security
             'HTML.SafeEmbed' => false,  // Keep embeds blocked for security
-            'HTML.FlashAllowFullScreen' => false,
+            'HTML.FlashAllowFullScreen' => true,
             'HTML.Nofollow' => true, // Add rel="nofollow" to external links
             'HTML.TargetBlank' => true, // Add target="_blank" to external links
             'HTML.TidyLevel' => 'heavy',
