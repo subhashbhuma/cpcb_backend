@@ -203,7 +203,8 @@ class CircularController extends Controller
     {
         $pageTitle = 'Add Circulars';
         $circularCategories = $this->circularCategoryService->findAll();
-        $divisions = $this->divisionService->findPublished(1);
+        // $divisions = $this->divisionService->findPublished(1);
+        $divisions = $this->divisionService->findPublished();
         return view('secure.circulars.create', compact('pageTitle', 'circularCategories', 'divisions'));
     }
 

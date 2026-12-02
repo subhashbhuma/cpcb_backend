@@ -12,9 +12,15 @@ class ReplaceUrlInDatabase extends Command
      *
      * @var string
      */
+    // protected $signature = 'app:replace-url
+    //                         {--old-url=https://staging.akikocloud.xyz/cpcb/ : The URL to search for}
+    //                         {--new-url=https://cpcb.gov.in/backend/ : The URL to replace with}
+    //                         {--force : Actually perform the replacement (default is dry-run)}';
+
+
     protected $signature = 'app:replace-url
-                            {--old-url=https://164.52.202.77/cpcb/ : The URL to search for}
-                            {--new-url=https://staging.akikocloud.xyz/cpcb/ : The URL to replace with}
+                            {--old-url=https://cpcb.gov.in/cpcb-frontend : The URL to search for}
+                            {--new-url=https://cpcb.gov.in : The URL to replace with}
                             {--force : Actually perform the replacement (default is dry-run)}';
 
     /**
@@ -31,7 +37,7 @@ class ReplaceUrlInDatabase extends Command
     {
         $oldUrl = $this->option('old-url');
         $newUrl = $this->option('new-url');
-        $force  = $this->option('force');
+        $force = $this->option('force');
 
         $this->info("Old URL: {$oldUrl}");
         $this->info("New URL: {$newUrl}");
@@ -74,7 +80,7 @@ class ReplaceUrlInDatabase extends Command
 
             foreach ($columns as $colRow) {
                 $column = $colRow->column_name;
-                $quotedTable  = '"' . $table . '"';
+                $quotedTable = '"' . $table . '"';
                 $quotedColumn = '"' . $column . '"';
 
                 // Count matching rows

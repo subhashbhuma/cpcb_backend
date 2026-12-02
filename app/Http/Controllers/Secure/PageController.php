@@ -646,10 +646,10 @@ class PageController extends Controller
             }
 
             // Manually update the updated_at timestamp if provided
-            if ($request->filled('updated_at')) {
-                $page->updated_at = $request->input('updated_at');
-                $page->save();
-            }
+            // if ($request->filled('updated_at')) {
+            //     $page->updated_at = $request->input('updated_at');
+            //     $page->save();
+            // }
 
             // Add the page files
             $fileCountArray = json_decode($request->input('fileCountArray', '[]'), true);

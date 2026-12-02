@@ -35,7 +35,7 @@ return [
     |
     */
 
- 'mailers' => [
+    'mailers' => [
 
         'smtp' => [
             'transport' => 'smtp',
@@ -126,14 +126,12 @@ return [
     ],
 
     'query_form' => [
-        'to'  => env('MAIL_QUERY_FORM', 'websitequery.cpcb@nic.in'),
-        'cc'  => env('MAIL_QUERY_FORM_CC', 'websitequery.cpcb@nic.in'),
-        'bcc' => env('MAIL_QUERY_FORM_BCC', 'mujeeb.cpcb@gov.in'),
+        'to' => env('MAIL_QUERY_FORM', 'websitequery.cpcb@nic.in'),
         'subject' => env('MAIL_QUERY_FORM_SUBJECT', 'CPCB Website Query Form'),
     ],
     'complaint_form' => [
-        'to'  => env('MAIL_COMPLAINT_TO', 'aircomplaints.cpcb@gov.in'),
-        'from'  => env('MAIL_COMPLAINT_FROM', 'aircomplaints.cpcb@gov.in'),
+        'to' => env('MAIL_COMPLAINT_TO', 'aircomplaints.cpcb@gov.in'),
+        'from' => env('MAIL_COMPLAINT_FROM', 'aircomplaints.cpcb@gov.in'),
         'cc' => env('MAIL_COMPLAINT_FORM_CC', 'aqm.cpcb@gov.in'),
         'bcc' => env('MAIL_COMPLAINT_FORM_BCC', 'mujeeb.cpcb@gov.in'),
         'subject' => env('MAIL_COMPLAINT_FORM_SUBJECT', 'CPCB Website Air Complaint Form'),

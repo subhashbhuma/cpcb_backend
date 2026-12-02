@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use Exception;
+use ZipArchive;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -11,392 +12,1008 @@ use Illuminate\Support\Str;
 trait FileUploadTrait
 {
     /**
-     * Upload file with security validation
+     * Upload File
      */
-    public function uploadFile(UploadedFile $file, string $folder): array
-    {
+    public function uploadFile(
+        UploadedFile $file,
+        string $folder
+    ): array {
+
         try {
-            $this->isFileSafe($file);
 
-            $this->ensureFolderPermissions(storage_path("app/public/{$folder}"));
+            // $this->isFileSafe($file);
 
-            $fileName = Str::random(20) . '.' . $file->getClientOriginalExtension();
-            $filePath = $file->storeAs($folder, $fileName, 'public');
+            $this->ensureFolderPermissions(
+                public_path("storage/{$folder}")
+            );
+
+            // SAFE EXTENSION FROM REAL MIME
+            $safeExtension = $this->extensionFromMime(
+                $this->detectRealMime(
+                    $file->getRealPath()
+                )
+            );
+
+            $fileName =
+                Str::random(40)
+                . '.'
+                . $safeExtension;
+
+            // STORE IN PUBLIC
+            $filePath = $file->storeAs(
+                $folder,
+                $fileName,
+                'public'
+            );
 
             return [
-                'status' => true,
-                'file_name' => $fileName,
-                'file_path' => $filePath,
-                'original_name' => $file->getClientOriginalName(),
-                'mime_type' => $file->getMimeType(),
-                'size' => $file->getSize(),
-            ];
 
+                'status' => true,
+
+                'file_name' => $fileName,
+
+                'file_path' => $filePath,
+
+                'original_name' =>
+                $file->getClientOriginalName(),
+
+                'mime_type' =>
+                $this->detectRealMime(
+                    $file->getRealPath()
+                ),
+
+                'size' =>
+                $file->getSize(),
+            ];
         } catch (Exception $e) {
-            Log::error('File upload failed', [
-                'error' => $e->getMessage(),
-                // 'trace' => $e->getTraceAsString()
-            ]);
+
+            Log::error(
+                'File upload failed',
+                [
+                    'error' =>
+                    $e->getMessage(),
+                ]
+            );
+
             throw $e;
         }
     }
 
-    protected function ensureFolderPermissions(string $folderPath): void
-    {
+    /**
+     * Ensure folder permissions
+     */
+    protected function ensureFolderPermissions(
+        string $folderPath
+    ): void {
+
         if (!File::exists($folderPath)) {
-            File::makeDirectory($folderPath, 0755, true, true);
+
+            File::makeDirectory(
+                $folderPath,
+                0755,
+                true,
+                true
+            );
         } else {
-            @chmod($folderPath, 0755);
+
+            @chmod(
+                $folderPath,
+                0755
+            );
         }
     }
 
     /**
-     * Improved malicious file detection
+     * Main security validation
      */
-    protected function isFileSafe(UploadedFile $file): bool
-    {
-        $path = $file->getRealPath();
-        $extension = strtolower($file->getClientOriginalExtension());
-        $mime = $file->getMimeType();
-
+    protected function isFileSafe(
+        UploadedFile $file
+    ): bool {
 
         $path = $file->getRealPath();
-        $originalName = $file->getClientOriginalName();
-        $extension = strtolower($file->getClientOriginalExtension());
-        $mime = $file->getMimeType();
 
-        // 2. Strict Filename Sanity Checks (Audit Requirement compliance)
-        // - Null Byte check (\0)
-        // - URL Decoded Null Byte check (%00)
-        // - Directory traversal / Double dot check (..)
-        // - Double Extension check (e.g. test.php.jpg - Strictly blocks multiple dots)
-        // - Metadata / Dangerous character check
-        // - Long filename check (length > 250)
         if (
-            strpos($originalName, "\0") !== false ||
-            strpos(urldecode($originalName), "\0") !== false ||
-            preg_match('/\.{2,}/', $originalName) ||
-            substr_count($originalName, '.') > 1 ||
-            preg_match('/[<>:"\/\\\\|?*\x00-\x1F]/', $originalName) ||
-            strlen($originalName) > 250
+            !$path ||
+            !file_exists($path)
         ) {
-            $msg = "Blocked upload: Malicious filename structure detected (Null bytes, metadata characters, double dots, or double extensions). File: {$originalName}";
-            Log::warning($msg);
-            throw new Exception($msg);
+
+            throw new Exception(
+                'Uploaded file not found.'
+            );
         }
 
+        $originalName =
+            $file->getClientOriginalName();
 
+        $extension = strtolower(
+            $file->getClientOriginalExtension()
+        );
 
-        $allowedMime = [
-            'jpg' => ['image/jpeg', 'image/png'],
-            'jpeg' => ['image/jpeg', 'image/png'],
-            'png' => ['image/png', 'image/jpeg'],
-            'gif' => ['image/gif'],
-            'webp' => ['image/webp'],
-            'pdf' => ['application/pdf'],
-            'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
-            'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
-            'mp4' => ['video/mp4'],
+        // ====================================================
+        // BLOCK DANGEROUS EXTENSIONS
+        // ====================================================
+
+        $blockedExtensions = [
+
+            'php',
+            'phtml',
+            'phar',
+            'php3',
+            'php4',
+            'php5',
+            'php7',
+            'php8',
+
+            'exe',
+            'sh',
+            'bash',
+            'bat',
+            'cmd',
+            'com',
+
+            'cgi',
+            'pl',
+
+            'js',
+            'jsp',
+            'asp',
+            'aspx',
         ];
 
-        if (!isset($allowedMime[$extension])) {
-            $msg = "Blocked upload: Extension not allowed. Extension: {$extension}";
-            Log::warning($msg);
-            throw new Exception($msg);
+        if (
+            in_array(
+                $extension,
+                $blockedExtensions,
+                true
+            )
+        ) {
+
+            throw new Exception(
+                "Security Error: Dangerous extension blocked"
+            );
         }
 
-        $mimes = (array) $allowedMime[$extension];
-        if (!in_array($mime, $mimes)) {
-            $msg = "Blocked upload: Extension/MIME mismatch. Extension: {$extension}, MIME: {$mime}";
-            Log::warning($msg);
-            throw new Exception($msg);
+        // ====================================================
+        // FILE SIZE VALIDATION
+        // ====================================================
+
+        $maxSize =
+            10 * 1024 * 1024;
+
+        if (
+            $file->getSize()
+            > $maxSize
+        ) {
+
+            throw new Exception(
+                "Security Error: File too large"
+            );
         }
 
-        // Read first 5MB for scanning (sufficient for headers/scripts)
-        $content = file_get_contents($path, false, null, 0, 5 * 1024 * 1024);
-        if ($content === false) {
-            throw new \Exception("Could not read file content for security scanning.");
+        // ====================================================
+        // FILENAME VALIDATION
+        // ====================================================
+
+        if (
+
+            strpos(
+                $originalName,
+                "\0"
+            ) !== false ||
+
+            strpos(
+                urldecode(
+                    $originalName
+                ),
+                "\0"
+            ) !== false ||
+
+            preg_match(
+                '/\.{2,}/',
+                $originalName
+            ) ||
+
+            preg_match(
+                '/\.(php|phtml|phar|exe|js|sh|bat)$/i',
+                $originalName
+            ) ||
+
+            preg_match(
+                '/[<>:"\/\\\\|?*\x00-\x1F]/',
+                $originalName
+            ) ||
+
+            strlen(
+                $originalName
+            ) > 250
+
+        ) {
+
+            throw new Exception(
+                "Security Error: Malicious filename detected"
+            );
         }
 
-        /**
-         * PDF Security: Refined to avoid false positives on text content.
-         * Blocks active PDF actions and automated execution triggers.
-         */
-        // if ($extension === 'pdf') {
-        //     // Removed common strings like ".js" or ".exe" which often appear in document text
-        //     // Added focus on PDF dictionary keys that trigger scripts or external launches
-        //     $maliciousPatterns = [
-        //         '/\/JavaScript/i',
-        //         '/\/JS\s*/i',
-        //         '/\/Launch/i',
-        //         '/\/EmbeddedFiles/i',
-        //         '/\/AA/i', // Additional Actions
-        //         '/\/OpenAction/i'
-        //     ];
+        // ====================================================
+        // REAL MIME
+        // ====================================================
 
-        //     foreach ($maliciousPatterns as $pattern) {
-        //         if (preg_match($pattern, $content)) {
-        //             $msg = "Security Error: Malicious PDF Active element detected! (Pattern: {$pattern}) for file: {$file->getClientOriginalName()}";
-        //             Log::error($msg);
-        //             throw new Exception($msg);
-        //         }
-        //     }
-        // }
+        $mime =
+            $this->detectRealMime(
+                $path
+            );
 
-        // if ($extension === 'pdf') {
+        // ====================================================
+        // CLIENT MIME
+        // ====================================================
 
-        //     $content = file_get_contents($file->getRealPath());
+        $clientMime = strtolower(
+            trim(
+                $file->getClientMimeType()
+            )
+        );
 
-        //     $maliciousPatterns = [
-        //         '/\/JavaScript/i',
-        //         '/\/JS\s*/i',
-        //         '/\/Launch/i',
-        //         '/\/EmbeddedFiles/i',
-        //         '/\/AA/i',
-        //         '/\/RichMedia/i',
-        //         '/\/ObjStm/i',
-        //         '/\/XFA/i'
-        //     ];
+        // ====================================================
+        // BLOCK DANGEROUS CLIENT MIME
+        // ====================================================
 
-        //     // Helper for consistent audit messages
-        //     $securityError = function ($code, $message) {
-        //         throw new Exception("Security Error $message");
-        //     };
+        $blockedClientMime = [
 
-        //     // 1. Validate PDF header
-        //     if (strpos($content, '%PDF-') !== 0) {
-        //         $securityError('SEC001', 'Invalid or unsupported PDF format.');
-        //     }
+            'text/html',
 
-        //     // 2. Validate EOF
-        //     if (strpos($content, '%%EOF') === false) {
-        //         $securityError('SEC002', 'Corrupted or incomplete PDF file.');
-        //     }
+            'application/javascript',
 
-        //     // 3. Block embedded files
-        //     if (preg_match('/\/EmbeddedFiles|\/Filespec/i', $content)) {
-        //         $securityError('SEC003', 'PDF contains restricted embedded content.');
-        //     }
+            'text/javascript',
 
-        //     // 4. OpenAction + JS (auto execution)
-        //     if (
-        //         preg_match('/\/OpenAction/i', $content) &&
-        //         preg_match('/\/(JavaScript|JS)/i', $content)
-        //     ) {
-        //         Log::error('Malicious PDF detected (OpenAction + JS)', [
-        //             'file' => $file->getClientOriginalName()
-        //         ]);
+            'application/x-httpd-php',
 
-        //         $securityError('SEC004', 'PDF contains auto-executing script.');
-        //     }
+            'application/x-php',
 
-        //     // 5. General malicious patterns
-        //     foreach ($maliciousPatterns as $pattern) {
+            'image/svg+xml',
 
-        //         if (preg_match($pattern, $content)) {
+            'text/xml',
 
-        //             Log::error('Malicious PDF detected', [
-        //                 'file' => $file->getClientOriginalName(),
-        //                 'pattern' => $pattern
-        //             ]);
+            'application/xml',
+        ];
 
-        //             $securityError('SEC005', 'PDF contains restricted active elements.');
-        //         }
-        //     }
-        // }
+        if (
+            in_array(
+                $clientMime,
+                $blockedClientMime,
+                true
+            )
+        ) {
 
-        // if ($extension === 'pdf') {
+            throw new Exception(
+                "Security Error: Dangerous client MIME detected ({$clientMime})"
+            );
+        }
 
-        //     $content = file_get_contents($file->getRealPath(), false, null, 0, 500000);
+        // ====================================================
+        // BLOCK DANGEROUS REAL MIME
+        // ====================================================
 
-        //     $maliciousPatterns = [
-        //         '/\/JavaScript/i',
-        //         '/\/Launch/i',
-        //         '/\/EmbeddedFiles/i',
-        //         '/\/RichMedia/i'
-        //     ];
+        $blockedMimePatterns = [
 
-        //     $securityError = function ($code, $message) {
-        //         throw new Exception("Security Error $message");
-        //     };
+            'text/html',
 
-        //     // 1. Validate header
-        //     if (strpos($content, '%PDF-') !== 0) {
-        //         $securityError('SEC001', 'Invalid PDF format.');
-        //     }
+            'application/javascript',
 
-        //     // 2. Validate EOF
-        //     if (strpos($content, '%%EOF') === false) {
-        //         $securityError('SEC002', 'Corrupted PDF.');
-        //     }
+            'text/javascript',
 
-        //     // 3. Block embedded files
-        //     if (preg_match('/\/EmbeddedFiles|\/Filespec/i', $content)) {
-        //         $securityError('SEC003', 'Embedded files not allowed.');
-        //     }
+            'application/x-httpd-php',
 
-        //     // 4. OpenAction + JS (critical)
-        //     if (
-        //         preg_match('/\/OpenAction/i', $content) &&
-        //         preg_match('/\/JavaScript/i', $content)
-        //     ) {
-        //         $securityError('SEC004', 'Auto-executing script found.');
-        //     }
+            'application/x-php',
 
-        //     // 5. Other checks
-        //     foreach ($maliciousPatterns as $pattern) {
-        //         if (preg_match($pattern, $content)) {
-        //             $securityError('SEC005', 'Restricted PDF feature found.');
-        //         }
-        //     }
-        // }
+            'text/xml',
 
-        if ($extension === 'pdf') {
+            'application/xml',
 
-            $path = $file->getRealPath();
+            'image/svg+xml',
+        ];
 
-            $securityError = function ($code, $message) {
-                throw new Exception("Security Error {$code}: {$message}");
-            };
-
-            /*
-            |--------------------------------------------------------------------------
-            | MIME VALIDATION
-            |--------------------------------------------------------------------------
-            */
-
-            $mime = mime_content_type($path);
-
-            if (!in_array($mime, ['application/pdf', 'application/x-pdf'])) {
-                $securityError('SEC001', 'Invalid PDF MIME type.');
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | SIZE LIMIT
-            |--------------------------------------------------------------------------
-            */
-
-            if (filesize($path) > 10 * 1024 * 1024) {
-                $securityError('SEC002', 'PDF exceeds allowed size.');
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | READ SAFE PARTIAL CONTENT
-            |--------------------------------------------------------------------------
-            */
-
-            $content = file_get_contents($path, false, null, 0, 1024 * 1024);
-
-            if ($content === false) {
-                $securityError('SEC003', 'Unable to read PDF.');
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | VALID PDF HEADER
-            |--------------------------------------------------------------------------
-            */
-
-            if (strpos($content, '%PDF-') !== 0) {
-                $securityError('SEC004', 'Invalid PDF header.');
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | EOF CHECK
-            |--------------------------------------------------------------------------
-            */
-
-            $fp = fopen($path, 'rb');
-
-            $seek = max(filesize($path) - 4096, 0);
-
-            fseek($fp, $seek);
-
-            $tail = fread($fp, 4096);
-
-            fclose($fp);
-
-            if (strpos($tail, '%%EOF') === false) {
-                $securityError('SEC005', 'Corrupted PDF.');
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | BLOCK ONLY DANGEROUS FEATURES
-            |--------------------------------------------------------------------------
-            */
-
-            $dangerousPatterns = [
-                '/\/JavaScript/i' => 'JavaScript detected.',
-                '/\/JS/i' => 'Embedded JavaScript detected.',
-                '/\/Launch/i' => 'Launch action detected.',
-                '/\/EmbeddedFiles/i' => 'Embedded files detected.',
-                '/\/RichMedia/i' => 'Rich media detected.',
-            ];
-
-            foreach ($dangerousPatterns as $pattern => $message) {
-
-                if (preg_match($pattern, $content)) {
-                    $securityError('SEC006', $message);
-                }
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | OPTIONAL: OPENACTION + JAVASCRIPT
-            |--------------------------------------------------------------------------
-            */
+        foreach (
+            $blockedMimePatterns
+            as $blockedMime
+        ) {
 
             if (
-                preg_match('/\/OpenAction/i', $content) &&
-                preg_match('/\/JavaScript|\/JS/i', $content)
+                stripos(
+                    $mime,
+                    $blockedMime
+                ) !== false
             ) {
-                $securityError('SEC007', 'Auto executing script detected.');
-            }
 
-            /*
-            |--------------------------------------------------------------------------
-            | PDF BOMB PROTECTION
-            |--------------------------------------------------------------------------
-            */
-
-            preg_match_all('/\d+\s+\d+\s+obj/i', $content, $matches);
-
-            if (count($matches[0]) > 5000) {
-                $securityError('SEC008', 'Suspicious PDF structure.');
+                throw new Exception(
+                    "Security Error: Dangerous MIME type detected ({$mime})"
+                );
             }
         }
-        /**
-         * Office Macros (DOCX/XLSX)
-         */
-        if (in_array($extension, ['docx', 'xlsx'])) {
-            $zip = new \ZipArchive();
-            if ($zip->open($path) === true) {
-                $hasMacro = $zip->locateName('word/vbaProject.bin') !== false ||
-                    $zip->locateName('xl/vbaProject.bin') !== false;
+
+        // ====================================================
+        // ALLOWED MIME MAP
+        // ====================================================
+
+        $allowedMime = [
+
+            // IMAGES
+            'jpg' => [
+                'image/jpeg'
+            ],
+
+            'jpeg' => [
+                'image/jpeg'
+            ],
+
+            'png' => [
+                'image/png'
+            ],
+
+            'gif' => [
+                'image/gif'
+            ],
+
+            'webp' => [
+                'image/webp'
+            ],
+
+            // PDF
+            'pdf' => [
+                'application/pdf'
+            ],
+
+            // DOC
+            'doc' => [
+
+                'application/msword',
+
+                'application/vnd.ms-office',
+            ],
+
+            // DOCX
+            'docx' => [
+
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ],
+
+            // XLS
+            'xls' => [
+
+                'application/vnd.ms-excel',
+
+                'application/msexcel',
+
+                'application/x-msexcel',
+
+                'application/x-ms-excel',
+
+                'application/x-excel',
+
+                'application/x-dos_ms_excel',
+
+                'application/xls',
+            ],
+
+            // XLSX
+            'xlsx' => [
+
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ],
+
+            // MP4
+            'mp4' => [
+                'video/mp4'
+            ],
+        ];
+
+        // ====================================================
+        // EXTENSION VALIDATION
+        // ====================================================
+
+        if (
+            !isset(
+                $allowedMime[$extension]
+            )
+        ) {
+
+            throw new Exception(
+                "Security Error: Extension not allowed ({$extension})"
+            );
+        }
+
+        // ====================================================
+        // REAL MIME VALIDATION
+        // ====================================================
+
+        if (
+            !in_array(
+                $mime,
+                $allowedMime[$extension],
+                true
+            )
+        ) {
+
+            throw new Exception(
+                "Security Error: MIME mismatch. Extension={$extension}, MIME={$mime}"
+            );
+        }
+
+        // ====================================================
+        // CLIENT MIME VALIDATION
+        // ====================================================
+
+        if (
+            !in_array(
+                $clientMime,
+                $allowedMime[$extension],
+                true
+            )
+        ) {
+
+            throw new Exception(
+                "Security Error: Client MIME mismatch. Client={$clientMime}"
+            );
+        }
+
+        // ====================================================
+        // MAGIC BYTE VALIDATION
+        // ====================================================
+
+        $this->validateMagicBytes(
+            $path,
+            $extension
+        );
+
+        // ====================================================
+        // READ FILE CONTENT
+        // ====================================================
+
+        $content = file_get_contents(
+            $path,
+            false,
+            null,
+            0,
+            20 * 1024 * 1024
+        );
+
+        if ($content === false) {
+
+            throw new Exception(
+                'Security Error: Unable to scan file'
+            );
+        }
+
+        // ====================================================
+        // GLOBAL MALICIOUS PAYLOAD SCAN
+        // ====================================================
+
+        $dangerousPatterns = [
+
+            '/<script[^>]*>/i',
+
+            '/<\/script>/i',
+
+            '/javascript\s*:/i',
+
+            '/vbscript\s*:/i',
+
+            '/onload\s*=/i',
+
+            '/onerror\s*=/i',
+
+            '/onclick\s*=/i',
+
+            '/onmouseover\s*=/i',
+
+            '/document\.cookie/i',
+
+            '/window\.location/i',
+
+            '/eval\s*\(/i',
+
+            '/base64_decode\s*\(/i',
+
+            '/<iframe/i',
+
+            '/<svg/i',
+
+            '/<img/i',
+
+            '/<body/i',
+
+            '/<html/i',
+
+            '/<!DOCTYPE/i',
+
+            '/<\?php/i',
+
+            '/<\?=/i',
+
+            '/data:text\/html/i',
+
+            '/burpcollaborator/i',
+        ];
+
+        foreach (
+            $dangerousPatterns
+            as $pattern
+        ) {
+
+            if (
+                preg_match(
+                    $pattern,
+                    $content
+                )
+            ) {
+
+                throw new Exception(
+                    "Security Error: Malicious payload detected"
+                );
+            }
+        }
+
+        // ====================================================
+        // PDF VALIDATION
+        // ====================================================
+
+        if (
+            $extension === 'pdf'
+        ) {
+
+            $this->validatePdf(
+                $content,
+                $file
+            );
+        }
+
+        // ====================================================
+        // OFFICE MACRO DETECTION
+        // ====================================================
+
+        if (
+            in_array(
+                $extension,
+                ['docx', 'xlsx'],
+                true
+            )
+        ) {
+
+            $zip = new ZipArchive();
+
+            if (
+                $zip->open($path)
+                === true
+            ) {
+
+                $hasMacro =
+
+                    $zip->locateName(
+                        'word/vbaProject.bin'
+                    ) !== false ||
+
+                    $zip->locateName(
+                        'xl/vbaProject.bin'
+                    ) !== false;
+
                 $zip->close();
+
                 if ($hasMacro) {
-                    $msg = "Security Error: Malicious Office Macro detected in file: {$file->getClientOriginalName()}";
-                    Log::error($msg);
-                    throw new Exception($msg);
+
+                    throw new Exception(
+                        'Security Error: Office macro detected'
+                    );
                 }
             }
         }
 
-        /**
-         * Image Script Injection
-         */
-        if (in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
-            if (preg_match('/<script|<?php/i', $content)) {
-                $msg = "Security Error: Executable script injection found in Image file: {$file->getClientOriginalName()}";
-                Log::error($msg);
-                throw new Exception($msg);
+        // ====================================================
+        // IMAGE RE-ENCODING
+        // ====================================================
+
+        $this->sanitizeImage(
+            $path,
+            $extension
+        );
+
+        return true;
+    }
+
+    /**
+     * Validate magic bytes
+     */
+    protected function validateMagicBytes(
+        string $path,
+        string $extension
+    ): void {
+
+        $handle = fopen(
+            $path,
+            'rb'
+        );
+
+        $header = fread(
+            $handle,
+            20
+        );
+
+        fclose($handle);
+
+        $magicMap = [
+
+            'jpg' => [
+                "\xFF\xD8\xFF"
+            ],
+
+            'jpeg' => [
+                "\xFF\xD8\xFF"
+            ],
+
+            'png' => [
+                "\x89PNG\r\n\x1a\n"
+            ],
+
+            'gif' => [
+                "GIF87a",
+                "GIF89a"
+            ],
+
+            'pdf' => [
+                '%PDF-'
+            ],
+
+            'doc' => [
+                "\xD0\xCF\x11\xE0"
+            ],
+
+            'docx' => [
+                "PK"
+            ],
+
+            'xls' => [
+                "\xD0\xCF\x11\xE0"
+            ],
+
+            'xlsx' => [
+                "PK"
+            ],
+
+            'mp4' => [
+                'ftyp'
+            ],
+        ];
+
+        if (
+            $extension === 'webp'
+        ) {
+
+            if (
+
+                !(
+                    substr(
+                        $header,
+                        0,
+                        4
+                    ) === 'RIFF'
+
+                    &&
+
+                    substr(
+                        $header,
+                        8,
+                        4
+                    ) === 'WEBP'
+                )
+
+            ) {
+
+                throw new Exception(
+                    'Security Error: Invalid WEBP file'
+                );
+            }
+
+            return;
+        }
+
+        $matched = false;
+
+        foreach (
+            $magicMap[$extension]
+            as $magic
+        ) {
+
+            if (
+                strpos(
+                    $header,
+                    $magic
+                ) !== false
+            ) {
+
+                $matched = true;
+
+                break;
             }
         }
 
-        return true;
+        if (!$matched) {
+
+            throw new Exception(
+                "Security Error: Magic bytes mismatch"
+            );
+        }
+    }
+
+    /**
+     * Validate PDF
+     */
+    protected function validatePdf(
+        string $content,
+        UploadedFile $file
+    ): void {
+
+        $name =
+            $file->getClientOriginalName();
+
+        if (
+            strpos(
+                $content,
+                '%PDF-'
+            ) !== 0
+        ) {
+
+            throw new Exception(
+                "Security Error: Invalid PDF header ({$name})"
+            );
+        }
+
+        if (
+            strpos(
+                $content,
+                '%%EOF'
+            ) === false
+        ) {
+
+            throw new Exception(
+                "Security Error: Corrupted PDF ({$name})"
+            );
+        }
+
+        // BLOCK EMBEDDED FILES
+
+        if (
+
+            preg_match(
+                '/\/EmbeddedFiles|\/Filespec/i',
+                $content
+            )
+
+        ) {
+
+            throw new Exception(
+                "Security Error: Embedded files inside PDF"
+            );
+        }
+
+        // BLOCK SCRIPT PAYLOADS
+
+        if (
+
+            preg_match(
+                '/<script|javascript:|onload=|onerror=/i',
+                $content
+            )
+
+        ) {
+
+            throw new Exception(
+                'Security Error: Script payload detected in PDF'
+            );
+        }
+
+        // BLOCK PDF JAVASCRIPT
+
+        $dangerousPdfKeys = [
+
+            '/\/JavaScript/i',
+
+            '/\/JS\s/i',
+
+            '/\/Launch/i',
+
+            '/\/RichMedia/i',
+
+            '/\/OpenAction/i',
+
+            '/\/AA\s/i',
+
+            '/\/XFA/i',
+        ];
+
+        foreach (
+            $dangerousPdfKeys
+            as $pattern
+        ) {
+
+            if (
+                preg_match(
+                    $pattern,
+                    $content
+                )
+            ) {
+
+                throw new Exception(
+                    "Security Error: Dangerous PDF object detected"
+                );
+            }
+        }
+    }
+
+    /**
+     * Image sanitization
+     */
+    protected function sanitizeImage(
+        string $path,
+        string $extension
+    ): void {
+
+        if (
+            in_array(
+                $extension,
+                ['jpg', 'jpeg'],
+                true
+            )
+        ) {
+
+            $image =
+                @imagecreatefromjpeg($path);
+
+            if (!$image) {
+
+                throw new Exception(
+                    'Invalid JPEG image'
+                );
+            }
+
+            imagejpeg(
+                $image,
+                $path,
+                90
+            );
+
+            imagedestroy($image);
+        }
+
+        if (
+            $extension === 'png'
+        ) {
+
+            $image =
+                @imagecreatefrompng($path);
+
+            if (!$image) {
+
+                throw new Exception(
+                    'Invalid PNG image'
+                );
+            }
+
+            // Preserve alpha transparency
+            imagealphablending($image, false);
+            imagesavealpha($image, true);
+
+            imagepng(
+                $image,
+                $path
+            );
+
+            imagedestroy($image);
+        }
+
+        if (
+            $extension === 'webp'
+        ) {
+
+            $image =
+                @imagecreatefromwebp($path);
+
+            if (!$image) {
+
+                throw new Exception(
+                    'Invalid WEBP image'
+                );
+            }
+
+            // Preserve alpha transparency
+            imagealphablending($image, false);
+            imagesavealpha($image, true);
+
+            imagewebp(
+                $image,
+                $path,
+                90
+            );
+
+            imagedestroy($image);
+        }
+    }
+
+    /**
+     * Detect real MIME
+     */
+    protected function detectRealMime(
+        string $path
+    ): string {
+
+        $finfo = finfo_open(
+            FILEINFO_MIME_TYPE
+        );
+
+        $mime = finfo_file(
+            $finfo,
+            $path
+        );
+
+        finfo_close($finfo);
+
+        return strtolower(
+            trim($mime)
+        );
+    }
+
+    /**
+     * Safe extension from MIME
+     */
+    protected function extensionFromMime(
+        string $mime
+    ): string {
+
+        return match ($mime) {
+
+            'image/jpeg'
+            => 'jpg',
+
+            'image/png'
+            => 'png',
+
+            'image/gif'
+            => 'gif',
+
+            'image/webp'
+            => 'webp',
+
+            'application/pdf'
+            => 'pdf',
+
+            'application/msword',
+
+            'application/vnd.ms-office'
+            => 'doc',
+
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            => 'docx',
+
+            'application/vnd.ms-excel',
+
+            'application/msexcel',
+
+            'application/x-msexcel',
+
+            'application/x-ms-excel',
+
+            'application/x-excel',
+
+            'application/x-dos_ms_excel',
+
+            'application/xls'
+            => 'xls',
+
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            => 'xlsx',
+
+            'video/mp4'
+            => 'mp4',
+
+            default
+            => 'bin',
+        };
     }
 }

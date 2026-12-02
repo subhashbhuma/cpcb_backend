@@ -25,12 +25,20 @@ class ReplaceFrontendUrlInDatabase extends Command
     /**
      * The old URLs to search for and the new URL to replace with.
      */
-    private array $oldUrls = [
-        'https://cpcb.staging.sevenworldedu.com/',
-        'https://cpcb.vercel.app/',
-    ];
+    // private array $oldUrls = [
+    //     'https://staging.akikocloud.xyz/cpcb-frontend/',
+    // ];
 
-    private string $newUrl = 'https://staging.akikocloud.xyz/cpcb-frontend/';
+
+    // private array $oldUrls = [
+    //     'https://cpcb.gov.in/cpcb-frontend',
+    // ];
+    // private string $newUrl = 'https://cpcb.gov.in';
+
+    private array $oldUrls = [
+        '/cpcb-frontend',
+    ];
+    private string $newUrl = '';
 
     /**
      * Execute the console command.
@@ -83,7 +91,7 @@ class ReplaceFrontendUrlInDatabase extends Command
 
             foreach ($columns as $colRow) {
                 $column = $colRow->column_name;
-                $quotedTable  = '"' . $table . '"';
+                $quotedTable = '"' . $table . '"';
                 $quotedColumn = '"' . $column . '"';
 
                 foreach ($this->oldUrls as $oldUrl) {
