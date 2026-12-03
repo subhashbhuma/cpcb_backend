@@ -328,7 +328,7 @@
         }
 
         // Global Auto-Encoding (Base64) for AJAX Requests
-        const globalEncryptedFields = ['description', 'description_hi', 'answer', 'answer_hi', 'content', 'content_hi', 'embed_code','url'];
+        const globalEncryptedFields = ['description', 'description_hi', 'answer', 'answer_hi', 'content', 'content_hi', 'embed_code','icon_png'];
         const base64PayloadPrefix = 'B64::';
 
         function encodeBase64Utf8(str) {
