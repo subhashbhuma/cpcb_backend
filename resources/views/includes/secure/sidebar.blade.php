@@ -1,7 +1,8 @@
 <ul class="pc-navbar">
     @php
         if (!function_exists('getSidebarMenuUrl')) {
-            function getSidebarMenuUrl($menuObj) {
+            function getSidebarMenuUrl($menuObj)
+            {
                 if (!empty($menuObj->file_name)) {
                     $path = \Illuminate\Support\Facades\Config::get('file_paths.MENU_FILE_EN_PATH', 'menu_files/en') . '/' . $menuObj->file_name;
                     return generate_file_view_path_for_backend($path);
@@ -17,19 +18,52 @@
             }
         }
         if (!function_exists('isExternalUrl')) {
-            function isExternalUrl($url) {
-                if (empty($url) || $url === '#' || str_starts_with($url, 'javascript:')) return false;
-                if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
-                    $host = parse_url($url, PHP_URL_HOST);
-                    $appHost = parse_url(config('app.url'), PHP_URL_HOST);
-                    if ($host && $appHost && $host !== $appHost) {
-                        return true;
-                    }
-                    // Fallback if app.url is not set properly, check if it's the current host
-                    if ($host && $host !== request()->getHost()) {
-                        return true;
-                    }
+            function isExternalUrl($url)
+            {
+                if (
+                    empty($url) ||
+                    $url === '#' ||
+                    $url === '#!' ||
+                    str_starts_with($url, 'javascript:') ||
+                    str_starts_with($url, 'mailto:') ||
+                    str_starts_with($url, 'tel:')
+                ) {
+                    return false;
                 }
+
+                if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://') || str_starts_with($url, '//')) {
+                    $normalizedUrl = str_starts_with($url, '//') ? request()->getScheme() . ':' . $url : $url;
+                    $parsedUrl = parse_url($normalizedUrl);
+                    if (!$parsedUrl || empty($parsedUrl['host'])) {
+                        return false;
+                    }
+
+                    $urlHostPort = strtolower($parsedUrl['host']) . (isset($parsedUrl['port']) ? ':' . $parsedUrl['port'] : '');
+                    $urlPath = $parsedUrl['path'] ?? '/';
+
+                    $bases = array_filter([
+                        rtrim((string) config('app.url'), '/'),
+                        rtrim(url('/'), '/'),
+                    ]);
+
+                    foreach ($bases as $base) {
+                        $parsedBase = parse_url($base);
+                        if (!$parsedBase || empty($parsedBase['host'])) {
+                            continue;
+                        }
+                        $baseHostPort = strtolower($parsedBase['host']) . (isset($parsedBase['port']) ? ':' . $parsedBase['port'] : '');
+                        $basePath = rtrim($parsedBase['path'] ?? '', '/');
+
+                        if ($urlHostPort === $baseHostPort) {
+                            if ($basePath === '' || $urlPath === $basePath || str_starts_with($urlPath, $basePath . '/')) {
+                                return false;
+                            }
+                        }
+                    }
+
+                    return true;
+                }
+
                 return false;
             }
         }
@@ -108,7 +142,8 @@
             @endphp
 
             @if($hasChildren)
-                <li class="pc-item pc-hasmenu {{ $isActive ? 'active pc-trigger' : '' }}" style="border-bottom: 1px solid #e0e5e8; margin-bottom: 2px;">
+                <li class="pc-item pc-hasmenu {{ $isActive ? 'active pc-trigger' : '' }}"
+                    style="border-bottom: 1px solid #e0e5e8; margin-bottom: 2px;">
                     <a href="#!" class="pc-link" style="{{ $linkStyle }}">
                         <span class="pc-micon" style="{{ $iconStyle }}">
                             @if($menu->icon_type == 'ICON')
@@ -154,44 +189,3 @@
         @endforeach
     @endif
 </ul>
-
-<script @cspNonce>
-    document.addEventListener('DOMContentLoaded', function () {
-        const externalLinks = document.querySelectorAll('.external-link');
-        externalLinks.forEach(link => {
-            link.addEventListener('click', function (e) {
-                e.preventDefault();
-                const url = this.getAttribute('href');
-                const target = this.getAttribute('target');
-                
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        title: 'External Portal Notice',
-                        text: "This link will take you to a separate web portal. For any query regarding the content of this portal, please contact the Portal's Administrator.",
-                        icon: 'info',
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'OK'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            if (target === '_blank') {
-                                window.open(url, '_blank');
-                            } else {
-                                window.location.href = url;
-                            }
-                        }
-                    });
-                } else {
-                    if (confirm("External Portal Notice\n\nThis link will take you to a separate web portal. For any query regarding the content of this portal, please contact the Portal's Administrator.")) {
-                        if (target === '_blank') {
-                            window.open(url, '_blank');
-                        } else {
-                            window.location.href = url;
-                        }
-                    }
-                }
-            });
-        });
-    });
-</script>

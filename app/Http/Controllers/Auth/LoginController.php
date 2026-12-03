@@ -132,8 +132,9 @@ class LoginController extends Controller
             ]);
         }
 
-        // SUPERADMIN bypass: Skip OTP for SUPERADMIN role - direct login
-        if (in_array('SUPERADMIN', $userRoles)) {
+        // SUPERADMIN & EMPLOYEE bypass: Skip OTP for SUPERADMIN and EMPLOYEE roles - direct login
+        $normalizedRoles = array_map('strtoupper', $userRoles);
+        if (in_array('SUPERADMIN', $normalizedRoles) || in_array('EMPLOYEE', $normalizedRoles)) {
             Auth::login($user);
             session()->regenerate();
 

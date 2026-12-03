@@ -20,7 +20,7 @@ class VisitorController extends Controller
 
     /**
      * POST /api/visitor/add
-     * Called by Next.js middleware on every page load.
+     * Tracks a unique daily visitor IP without storing extra page/session fields.
      */
     public function add(Request $request)
     {
@@ -36,20 +36,17 @@ class VisitorController extends Controller
         }
 
         try {
-            $ipAddress = $request->input('ip_address', $request->ip());
-            $dto = new VisitorDto(
-                $ipAddress,
-                $request->header('User-Agent'),
-                $request->input('page_url'),
-                $request->input('session_id')
-            );
+            $ipAddress = $this->resolveClientIp($request);
+            $dto = new VisitorDto($ipAddress);
 
             $result = $this->visitorService->trackVisit($dto);
+            $stats = $this->visitorService->getStats();
 
             return response()->json([
                 'success' => true,
                 'recorded' => $result['recorded'],
                 'message' => $result['message'],
+                'data' => $stats,
             ], $result['recorded'] ? 201 : 200);
         } catch (\Exception $e) {
             Log::error('Visitor tracking failed: ' . $e->getMessage());
@@ -58,6 +55,49 @@ class VisitorController extends Controller
                 'message' => 'Failed to track visit.',
             ], 500);
         }
+    }
+
+    /**
+     * Resolve the real client IP address behind reverse proxies/CDNs.
+     */
+    protected function resolveClientIp(Request $request): string
+    {
+        $explicitIp = $request->input('ip_address');
+        if (is_string($explicitIp) && $explicitIp !== '' && filter_var($explicitIp, FILTER_VALIDATE_IP)) {
+            return $explicitIp;
+        }
+
+        $headerKeys = [
+            'HTTP_CF_CONNECTING_IP',
+            'HTTP_TRUE_CLIENT_IP',
+            'HTTP_X_REAL_IP',
+            'HTTP_X_FORWARDED_FOR',
+            'HTTP_CLIENT_IP',
+        ];
+
+        foreach ($headerKeys as $header) {
+            $raw = $request->server($header);
+            if (!is_string($raw) || $raw === '' || strtolower($raw) === 'unknown') {
+                continue;
+            }
+
+            $candidates = array_map('trim', explode(',', $raw));
+
+            // Prefer the first valid public IP when multiple hops exist
+            foreach ($candidates as $candidate) {
+                if (filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                    return $candidate;
+                }
+            }
+
+            foreach ($candidates as $candidate) {
+                if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+                    return $candidate;
+                }
+            }
+        }
+
+        return $request->ip() ?: '127.0.0.1';
     }
 
     /**

@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\DTO\VisitorDto;
 use App\Repositories\VisitorRepository;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class VisitorService
 {
@@ -18,7 +20,6 @@ class VisitorService
     /**
      * Track a visitor. Deduplicates by IP per day — same IP won't be counted twice on the same day.
      */
-
     public function trackVisit(VisitorDto $visitorDto): array
     {
         // Check if this IP has already been recorded today
@@ -34,7 +35,21 @@ class VisitorService
             'visit_date' => Carbon::today()->toDateString(),
         ];
 
-        $this->visitorRepository->create($data);
+        try {
+            $this->visitorRepository->create($data);
+        } catch (QueryException $e) {
+            $sqlState = $e->errorInfo[0] ?? null;
+            if (in_array($sqlState, ['23505', '23000'], true)) {
+                return [
+                    'recorded' => false,
+                    'message' => 'Already tracked today',
+                ];
+            }
+
+            throw $e;
+        }
+
+        Cache::forget('visitor_stats_footer');
 
         return [
             'recorded' => true,
@@ -47,10 +62,9 @@ class VisitorService
      */
     public function getStats(): array
     {
-        return cache()->remember('visitor_stats_footer', 300, function () {
+        return cache()->remember('visitor_stats_footer', 60, function () {
             $total = $this->visitorRepository->getTotalCount();
             $today = $this->visitorRepository->getTodayCount();
-            $lastVisited = $this->visitorRepository->getLastVisitedAt();
 
             return [
                 'total_visitors' => $total,

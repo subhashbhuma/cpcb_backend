@@ -22,7 +22,8 @@ class CacheResponse
         $isGet = $request->method() === 'GET';
         $isReadOnlyPost = $request->method() === 'POST' && (
             str_contains($request->path(), 'datatable') ||
-            str_contains($request->path(), 'fetchAqiList')
+            str_contains($request->path(), 'fetchAqiList') ||
+            str_contains($request->path(), 'fetchDelhiNcrAqiList')
         );
 
         if (!$isGet && !$isReadOnlyPost) {

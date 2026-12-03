@@ -7,7 +7,7 @@
             <div class="emp-section-icon bg-primary text-white shadow-sm">
                 <i class="ti ti-folders fs-4"></i>
             </div>
-            <h5 class="fw-bold text-dark mb-0">Employee Documents & Services</h5>
+            <h5 class="fw-bold text-dark mb-0">Latest issued Circulars/Office Orders/Memorandums</h5>
         </div>
         <span class="badge bg-light-primary text-primary px-3 py-1.5 rounded-pill fw-semibold">
             <i class="ti ti-files me-1"></i> Internal Services

@@ -32,10 +32,7 @@ class InitController extends Controller
                 $siteSetting = $this->siteSettingService->findFirst();
                 $settingsData = $siteSetting ? SiteSettingResource::make($siteSetting) : null;
 
-                // 2. Fetch Visitor Stats
-                $visitorStats = $this->visitorService->getStats();
-
-                // 3. Fetch Menus (Top Header and Main Header)
+                // 2. Fetch Menus (Top Header and Main Header)
                 $topHeaderMenus = Menu::with('children')
                     ->where('location', 'top-header')
                     ->orderBy('order', 'asc')
@@ -62,7 +59,6 @@ class InitController extends Controller
 
                 return [
                     'settings' => $settingsData,
-                    'visitor_stats' => $visitorStats,
                     'menus' => [
                         'top_header' => $topHeaderMenus,
                         'header' => $headerMenus,
@@ -71,6 +67,9 @@ class InitController extends Controller
                     ],
                 ];
             });
+
+            // Always serve live/short-cached visitor stats instead of caching for 1 hour
+            $data['visitor_stats'] = $this->visitorService->getStats();
 
             return response()->json([
                 'success' => true,

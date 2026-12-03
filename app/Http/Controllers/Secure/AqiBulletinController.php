@@ -250,8 +250,40 @@ class AqiBulletinController extends Controller
 
     public function fetchAqiList(Request $request)
     {
+        return $this->fetchBulletinList(
+            $request,
+            config('file_paths.DAILY_AQI_BULLETIN_FILE_PATH'),
+            'AQI_Bulletin_',
+            'Ymd',
+            'AQI Bulletin',
+            'वायु गुणवत्ता सूचकांक विज्ञप्ति',
+            'AQI list fetched successfully'
+        );
+    }
+
+    public function fetchDelhiNcrAqiList(Request $request)
+    {
+        return $this->fetchBulletinList(
+            $request,
+            config('file_paths.DAILY_AQI_BULLETIN_FILE_PATH_DELHI_NCR', 'daily_aqi_bulletin_delhi_ncr'),
+            'NCR_AQI_Bulletin_',
+            'Y_m_d',
+            'Delhi-NCR AQI Bulletin',
+            'दिल्ली-एनसीआर वायु गुणवत्ता सूचकांक बुलेटिन',
+            'Delhi-NCR AQI list fetched successfully'
+        );
+    }
+
+    private function fetchBulletinList(
+        Request $request,
+        ?string $basePath,
+        string $filePrefix,
+        string $dateFormat,
+        string $titleEnPrefix,
+        string $titleHiPrefix,
+        string $successMessage
+    ) {
         try {
-            $basePath = config('file_paths.DAILY_AQI_BULLETIN_FILE_PATH');
             if (!$basePath) {
                 throw new Exception("AQI file path configuration is missing.");
             }
@@ -259,11 +291,18 @@ class AqiBulletinController extends Controller
             $searchDate = $request->input('date');
             if ($searchDate) {
                 try {
-                    $formattedDate = Carbon::parse($searchDate)->format('Ymd');
-                    $fileName = "AQI_Bulletin_{$formattedDate}.pdf";
+                    $formattedDate = Carbon::parse($searchDate)->format($dateFormat);
+                    $fileName = "{$filePrefix}{$formattedDate}.pdf";
 
                     if (Storage::disk('public')->exists($basePath . '/' . $fileName)) {
-                        $bulletins[] = $this->formatAqiResponse($fileName, $basePath);
+                        $bulletins[] = $this->formatAqiResponse(
+                            $fileName,
+                            $basePath,
+                            $filePrefix,
+                            $dateFormat,
+                            $titleEnPrefix,
+                            $titleHiPrefix
+                        );
                     }
                 } catch (Exception $e) {
                     Log::warning("Invalid date format provided in AQI search: " . $searchDate);
@@ -275,22 +314,30 @@ class AqiBulletinController extends Controller
                 }
             } else {
                 for ($i = 0; $i < 30; $i++) {
-                    $date = Carbon::now()->subDays($i)->format('Ymd');
-                    $fileName = "AQI_Bulletin_{$date}.pdf";
+                    $date = Carbon::now()->subDays($i)->format($dateFormat);
+                    $fileName = "{$filePrefix}{$date}.pdf";
 
                     if (Storage::disk('public')->exists($basePath . '/' . $fileName)) {
-                        $bulletins[] = $this->formatAqiResponse($fileName, $basePath);
+                        $bulletins[] = $this->formatAqiResponse(
+                            $fileName,
+                            $basePath,
+                            $filePrefix,
+                            $dateFormat,
+                            $titleEnPrefix,
+                            $titleHiPrefix
+                        );
                     }
 
-                    if (count($bulletins) >= 10)
+                    if (count($bulletins) >= 10) {
                         break;
+                    }
                 }
             }
             $latestFileDate = !empty($bulletins) ? $bulletins[0]['publish_date'] : null;
 
             return response()->json([
                 'status' => true,
-                'message' => 'AQI list fetched successfully',
+                'message' => $successMessage,
                 'data' => $bulletins,
                 'meta' => [
                     'lastUpdatedOn' => $latestFileDate,
@@ -299,7 +346,7 @@ class AqiBulletinController extends Controller
             ], 200);
 
         } catch (Exception $e) {
-            Log::error("Error in fetchAqiList: " . $e->getMessage());
+            Log::error("Error in fetchBulletinList: " . $e->getMessage());
 
             return response()->json([
                 'status' => false,
@@ -309,13 +356,19 @@ class AqiBulletinController extends Controller
         }
     }
 
-    private function formatAqiResponse($fileName, $basePath)
-    {
-        $datePart = str_replace(['AQI_Bulletin_', '.pdf'], '', $fileName);
-        $dateObj = Carbon::createFromFormat('Ymd', $datePart);
+    private function formatAqiResponse(
+        string $fileName,
+        string $basePath,
+        string $filePrefix = 'AQI_Bulletin_',
+        string $dateFormat = 'Ymd',
+        string $titleEnPrefix = 'AQI Bulletin',
+        string $titleHiPrefix = 'वायु गुणवत्ता सूचकांक विज्ञप्ति'
+    ) {
+        $datePart = str_replace([$filePrefix, '.pdf'], '', $fileName);
+        $dateObj = Carbon::createFromFormat($dateFormat, $datePart);
         return [
-            'title' => "AQI Bulletin " . $dateObj->format('D jS M Y'),
-            'title_hi' => "वायु गुणवत्ता सूचकांक विज्ञप्ति " . $dateObj->format('D jS M Y'),
+            'title' => $titleEnPrefix . ' ' . $dateObj->format('D jS M Y'),
+            'title_hi' => $titleHiPrefix . ' ' . $dateObj->format('D jS M Y'),
             'publish_date' => $dateObj->toDateString(),
             'file_path' => base64_encode($basePath . '/' . $fileName)
         ];
