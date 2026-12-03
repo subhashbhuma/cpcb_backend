@@ -95,7 +95,7 @@ Route::middleware('referer.check')->group(function () {
         // ------------------------------------
         Route::get('/notifications/fetch', [\App\Http\Controllers\Secure\NotificationController::class, 'fetch'])->name('notifications.fetch');
     });
-// , 'throttle:40,1'
+    
     Route::prefix('secure')->middleware(['auth', 'geoFence', 'CheckConcurrentLogin', 'checkPasswordExpiry', 'scanUploadedFiles','preventBackHistory'])->group(function () {
         // Route::post('/logout', [LogoutController::class, 'index'])->name('logout');
         Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');

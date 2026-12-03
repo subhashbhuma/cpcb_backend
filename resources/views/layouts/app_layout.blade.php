@@ -327,45 +327,82 @@
             return btoa(binary);
         }
 
-        // Global Auto-Encryption for AJAX Requests
-        const globalEncryptedFields = ['description', 'description_hi', 'answer', 'answer_hi', 'content', 'content_hi', 'embed_code'];
+        // Global Auto-Encoding (Base64) for AJAX Requests
+        const globalEncryptedFields = ['description', 'description_hi', 'answer', 'answer_hi', 'content', 'content_hi', 'embed_code','url'];
+        const base64PayloadPrefix = 'B64::';
 
-        async function encryptPayloadData(data) {
-            if (!data || !window.encryptionKey) return;
+        function encodeBase64Utf8(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+            }
+            return base64PayloadPrefix + btoa(binary);
+        }
+
+        function encryptPayloadData(data) {
+            if (!data) return data;
 
             if (typeof FormData !== 'undefined' && data instanceof FormData) {
                 for (const field of globalEncryptedFields) {
                     if (data.has(field)) {
                         const val = data.get(field);
-                        if (typeof val === 'string' && val.trim() !== '') {
-                            const enc = await encryptPassword(val, window.encryptionKey);
-                            if (enc) data.set(field, enc);
+                        if (typeof val === 'string' && val.trim() !== '' && !val.startsWith(base64PayloadPrefix)) {
+                            data.set(field, encodeBase64Utf8(val));
                         }
                     }
                 }
-            } else if (typeof data === 'object' && !(data instanceof Blob)) {
+                return data;
+            }
+
+            if (typeof data === 'object' && !(typeof Blob !== 'undefined' && data instanceof Blob) && !ArrayBuffer.isView(data) && !(data instanceof ArrayBuffer)) {
+                const cloned = Array.isArray(data) ? [...data] : { ...data };
                 for (const field of globalEncryptedFields) {
-                    if (Object.prototype.hasOwnProperty.call(data, field)) {
-                        const val = data[field];
-                        if (typeof val === 'string' && val.trim() !== '') {
-                            const enc = await encryptPassword(val, window.encryptionKey);
-                            if (enc) data[field] = enc;
+                    if (Object.prototype.hasOwnProperty.call(cloned, field)) {
+                        const val = cloned[field];
+                        if (typeof val === 'string' && val.trim() !== '' && !val.startsWith(base64PayloadPrefix)) {
+                            cloned[field] = encodeBase64Utf8(val);
                         }
                     }
                 }
-            } else if (typeof data === 'string' && data.length > 0) {
+                return cloned;
+            }
+
+            if (typeof data === 'string' && data.length > 0) {
+                const trimmed = data.trim();
+                if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+                    try {
+                        const parsed = JSON.parse(data);
+                        if (parsed && typeof parsed === 'object') {
+                            let changed = false;
+                            for (const field of globalEncryptedFields) {
+                                if (Object.prototype.hasOwnProperty.call(parsed, field)) {
+                                    const val = parsed[field];
+                                    if (typeof val === 'string' && val.trim() !== '' && !val.startsWith(base64PayloadPrefix)) {
+                                        parsed[field] = encodeBase64Utf8(val);
+                                        changed = true;
+                                    }
+                                }
+                            }
+                            if (changed) {
+                                return JSON.stringify(parsed);
+                            }
+                        }
+                    } catch (e) {
+                        // Not valid JSON, fall through to URLSearchParams
+                    }
+                }
+
                 try {
                     const params = new URLSearchParams(data);
                     let changed = false;
                     for (const field of globalEncryptedFields) {
                         if (params.has(field)) {
                             const val = params.get(field);
-                            if (val && val.trim() !== '') {
-                                const enc = await encryptPassword(val, window.encryptionKey);
-                                if (enc) {
-                                    params.set(field, enc);
-                                    changed = true;
-                                }
+                            if (val && val.trim() !== '' && !val.startsWith(base64PayloadPrefix)) {
+                                params.set(field, encodeBase64Utf8(val));
+                                changed = true;
                             }
                         }
                     }
@@ -376,27 +413,22 @@
                     // Not url-encoded or parsing failed, ignore
                 }
             }
+
+            return data;
         }
 
         const originalJQueryAjax = $.ajax;
         $.ajax = function (url, options) {
             let ajaxOpts = {};
             if (typeof url === 'object') {
-                ajaxOpts = url;
+                ajaxOpts = { ...url };
             } else {
-                ajaxOpts = options || {};
-                ajaxOpts.url = url;
+                ajaxOpts = { ...(options || {}), url };
             }
 
             const method = (ajaxOpts.type || ajaxOpts.method || 'GET').toUpperCase();
-            if (['POST', 'PUT', 'PATCH'].includes(method) && ajaxOpts.data && window.encryptionKey) {
-                return (async () => {
-                    const updatedDataString = await encryptPayloadData(ajaxOpts.data);
-                    if (updatedDataString) {
-                        ajaxOpts.data = updatedDataString;
-                    }
-                    return originalJQueryAjax.call($, ajaxOpts);
-                })();
+            if (['POST', 'PUT', 'PATCH'].includes(method) && ajaxOpts.data) {
+                ajaxOpts.data = encryptPayloadData(ajaxOpts.data);
             }
 
             return originalJQueryAjax.call($, ajaxOpts);

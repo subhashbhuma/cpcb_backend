@@ -62,8 +62,7 @@ class DirectoryRepository
             ->where('is_published', true)
             ->where('is_approved', 1)
             ->orderBy('order_no', 'asc')
-            ->orderBy('show_order', 'asc')
-            ->latest();
+            ->orderBy('show_order', 'asc');
 
         if ($limit) {
             return $query->take($limit)->get();

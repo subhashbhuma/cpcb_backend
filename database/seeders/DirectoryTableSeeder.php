@@ -37,8 +37,8 @@ class DirectoryTableSeeder extends Seeder
 
             DB::table('directories')->insert(
                 [
-                    'image' => $row->cpcb_no != "NULL" ? $row->cpcb_no . '.png' : null,
-                    'cpcb_no' => $this->cleanValue($row->cpcb_no),
+                    'image' =>null ,//$row->cpcb_no != "NULL" ? $row->cpcb_no . '.png' : null,
+                    'cpcb_no' =>null ,//$this->cleanValue($row->cpcb_no),
                     'name' => $row->employee_name,
                     'email' => $this->cleanValue($row->email),
                     'name_hi' => $this->cleanValue($row->employee_name_in_hindi) ?? $this->cleanValue($row->employee_name),

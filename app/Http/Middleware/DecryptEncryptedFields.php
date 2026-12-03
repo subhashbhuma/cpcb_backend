@@ -2,15 +2,16 @@
 
 namespace App\Http\Middleware;
 
-use App\Helpers\CustomHelper;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class DecryptEncryptedFields
 {
+    protected const BASE64_PREFIX = 'B64::';
+
     /**
-     * Fields to automatically decrypt if encrypted.
+     * Fields to automatically Base64-decode when prefixed by the client wrapper.
      */
     protected array $encryptedFields = [
         'description',
@@ -20,6 +21,7 @@ class DecryptEncryptedFields
         'content',
         'content_hi',
         'embed_code',
+        'url',
     ];
 
     /**
@@ -27,19 +29,47 @@ class DecryptEncryptedFields
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (in_array($request->method(), ['POST', 'PUT', 'PATCH'])) {
-            $input = $request->all();
+        if (in_array($request->method(), ['POST', 'PUT', 'PATCH'], true)) {
+            $input = $request->isJson()
+                ? $request->json()->all()
+                : $request->request->all();
 
-            array_walk_recursive($input, function (&$value, $key) {
-                if (in_array($key, $this->encryptedFields) && is_string($value) && !empty($value)) {
-                    $decrypted = CustomHelper::decryptData($value);
-                    if ($decrypted !== false && $decrypted !== null) {
-                        $value = $decrypted;
+            $changed = false;
+            $invalidPayload = false;
+
+            array_walk_recursive($input, function (&$value, $key) use (&$changed, &$invalidPayload) {
+                if (
+                    in_array($key, $this->encryptedFields, true)
+                    && is_string($value)
+                    && str_starts_with($value, self::BASE64_PREFIX)
+                ) {
+                    $encoded = substr($value, strlen(self::BASE64_PREFIX));
+                    $decoded = base64_decode($encoded, true);
+
+                    if ($decoded === false || !mb_check_encoding($decoded, 'UTF-8')) {
+                        $invalidPayload = true;
+                        return;
                     }
+
+                    $value = $decoded;
+                    $changed = true;
                 }
             });
 
-            $request->replace($input);
+            if ($invalidPayload) {
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid encoded payload.',
+                    ], 400);
+                }
+
+                abort(400, 'Invalid encoded payload.');
+            }
+
+            if ($changed) {
+                $request->replace($input);
+            }
         }
 
         return $next($request);

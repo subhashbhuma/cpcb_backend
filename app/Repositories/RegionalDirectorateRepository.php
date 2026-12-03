@@ -39,7 +39,7 @@ class RegionalDirectorateRepository
 
     public function findForPublic()
     {
-        return RegionalDirectorate::where('is_published', DB::raw('TRUE'))
+        return RegionalDirectorate::where('is_published',1)
             ->where('is_approved', 1)
             ->orderBy('order', 'asc')
             ->orderBy('id', 'asc')

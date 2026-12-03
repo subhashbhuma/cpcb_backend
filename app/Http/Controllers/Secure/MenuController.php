@@ -236,7 +236,7 @@ class MenuController extends Controller
 
         // Conditional validation for icon_png based on icon_type
         if ($request->input('icon_type') === 'ICON') {
-            $rules['icon_png'] = 'nullable|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u';
+            $rules['icon_png'] = 'nullable|string|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u';
         } else {
             $rules['icon_png'] = 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048|dimensions:max_width=512,max_height=512';
         }
