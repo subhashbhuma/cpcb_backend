@@ -25,10 +25,10 @@ class UpdateTenderRequest extends FormRequest
     {
         return [
             'division_id' => 'nullable|integer|exists:divisions,id',
-            'title' => 'required|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
-            'title_hi' => 'required|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
-            'issuing_authority' => 'nullable|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
-            'issuing_authority_hi' => 'nullable|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
+            'title' => 'required|string|max:255|regex:/^(?![\s\S]*<\s*\/?\s*[a-z][^>]*>)(?![\s\S]*\bon\w+\s*=)(?![\s\S]*javascript\s*:)[\p{L}\p{N}\p{M}\p{Zs}\p{P}\p{S}]*$/iu',
+            'title_hi' => 'required|string|max:255|regex:/^(?![\s\S]*<\s*\/?\s*[a-z][^>]*>)(?![\s\S]*\bon\w+\s*=)(?![\s\S]*javascript\s*:)[\p{L}\p{N}\p{M}\p{Zs}\p{P}\p{S}]*$/iu',
+            'issuing_authority' => 'nullable|string|max:255|regex:/^(?![\s\S]*<\s*\/?\s*[a-z][^>]*>)(?![\s\S]*\bon\w+\s*=)(?![\s\S]*javascript\s*:)[\p{L}\p{N}\p{M}\p{Zs}\p{P}\p{S}]*$/iu',
+            'issuing_authority_hi' => 'nullable|string|max:255|regex:/^(?![\s\S]*<\s*\/?\s*[a-z][^>]*>)(?![\s\S]*\bon\w+\s*=)(?![\s\S]*javascript\s*:)[\p{L}\p{N}\p{M}\p{Zs}\p{P}\p{S}]*$/iu',
             'publish_date' => 'required|date',
             'start_date' => 'required|date|before_or_equal:end_date',
             'end_date' => 'nullable|date|after_or_equal:start_date',

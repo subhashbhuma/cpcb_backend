@@ -125,15 +125,23 @@
                                                     <tr>
                                                         <td>{{ $key + 1 }}</td>
                                                         <td>
+                                                            @if($file->file_path)
                                                             <a href="{{ generate_file_view_path_for_backend($file->file_path) }}"
                                                                 target="_BLANK">
                                                                 <i class="fa fa-eye"></i> View File (English)
                                                             </a>
+                                                            @else
+                                                            <span class="text-muted">No File Available</span>
+                                                            @endif
                                                             <br> <br>
+                                                            @if($file->file_path_hi)
                                                             <a href="{{ generate_file_view_path_for_backend($file->file_path_hi) }}"
                                                                 target="_BLANK">
                                                                 <i class="fa fa-eye"></i> View File (हिंदी)
                                                             </a>
+                                                            @else
+                                                            <span class="text-muted">No File Available</span>
+                                                            @endif
                                                         </td>
                                                         <td>
                                                             {{ $file->title }}
@@ -222,7 +230,7 @@
                         $.ajax({
                             url: "{{ route('tenders.corrigendum.destroy', ':id') }}".replace(':id',
                                 id),
-                            type: "DELETE",
+                            type: "POST",
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },

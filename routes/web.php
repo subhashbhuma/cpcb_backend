@@ -229,7 +229,7 @@ Route::middleware('referer.check')->group(function () {
         Route::post('/tenders/fetch-for-datatable', [TenderController::class, 'fetchForDatatable'])->middleware('can:view tender')->name('tenders.fetch-for-datatable');
         Route::put('/tenders/approve/{tender}', [TenderController::class, 'approve'])->middleware('can:approve tender')->name('tenders.approve');
         Route::put('/tenders/publish/{tender}', [TenderController::class, 'publish'])->middleware('can:publish tender')->name('tenders.publish');
-        Route::delete('/tenders/corrigendum/{tenderCorrigendum}', [TenderController::class, 'destroyCorrigendum'])->middleware('can:delete tender')->name('tenders.corrigendum.destroy');
+        Route::post('/tenders/corrigendum/{tenderCorrigendum}', [TenderController::class, 'destroyCorrigendum'])->middleware('can:delete tender')->name('tenders.corrigendum.destroy');
 
 
 
