@@ -383,3 +383,17 @@ function statusBadge($isApproved, $isPublished): string
                 <i class="pi pi-send"></i> Approved — Pending Publication
             </span>';
 }
+
+
+function normalizeDate($value)
+{
+    if (!$value) {
+        return null;
+    }
+
+    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $value)) {
+        return \Carbon\Carbon::createFromFormat('d-m-Y', $value)->format('Y-m-d');
+    }
+
+    return \Carbon\Carbon::parse($value)->format('Y-m-d');
+}

@@ -52,7 +52,7 @@ class LatestCpcbService
         return $this->latestCpcbRepository->create([
             'title' => $latestCpcbDto->title,
             'title_hi' => $latestCpcbDto->title_hi,
-            'publish_date' => $latestCpcbDto->publish_date,
+            'publish_date' => normalizeDate($latestCpcbDto->publish_date),
             'division_id' => $latestCpcbDto->division_id,
             'file_name' => $latestCpcbDto->file_name,
             'file_name_hi' => $latestCpcbDto->file_name_hi,
@@ -80,7 +80,7 @@ class LatestCpcbService
         $data = [
             'title' => $latestCpcbDto->title,
             'title_hi' => $latestCpcbDto->title_hi,
-            'publish_date' => $latestCpcbDto->publish_date,
+            'publish_date' => normalizeDate($latestCpcbDto->publish_date),
             'division_id' => $latestCpcbDto->division_id,
             'is_approved' => $latestCpcbDto->is_approved,
             'is_published' => $latestCpcbDto->is_published,
