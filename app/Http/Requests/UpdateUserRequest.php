@@ -33,7 +33,13 @@ class UpdateUserRequest extends FormRequest
                 'email',
                 Rule::unique('users')->ignore($userId),
             ],
-            'mobile_number' => 'required|string|size:10|regex:/^[0-9]{10}$/',
+            'mobile_number' => [
+                'required',
+                'string',
+                'size:10',
+                'regex:/^[0-9]{10}$/',
+                Rule::unique('users', 'mobile_number')->ignore($userId),
+            ],
             'roles' => 'required|string|exists:roles,name',
             'division_id' => 'nullable|exists:divisions,id',
         ];

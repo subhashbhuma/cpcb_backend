@@ -476,10 +476,22 @@
                 },
                 submitHandler: function (form) {
                     showLoader();
+                    let selectedPermissions = [];
+                    $('.perm-checkbox:checked').each(function () {
+                        let val = $(this).val();
+                        if (val && !selectedPermissions.includes(val)) {
+                            selectedPermissions.push(val);
+                        }
+                    });
+                    let formData = $(form).serializeArray();
+                    formData.push({
+                        name: 'permissions',
+                        value: JSON.stringify(selectedPermissions)
+                    });
                     $.ajax({
                         url: "{{ route('users.update', $user->id) }}",
                         method: "POST",
-                        data: $(form).serialize(),
+                        data: $.param(formData),
                         success: function (response) {
                             hideLoader();
                             if (response.success) {

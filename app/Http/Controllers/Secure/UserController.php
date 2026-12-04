@@ -263,7 +263,7 @@ class UserController extends Controller
                 $request->input('mobile_number'),
                 'Password@123',
                 $request->input('roles'),
-                $request->input('permissions', []),
+                $this->extractPermissions($request),
                 auth()->user()->id,
                 auth()->user()->id,
                 $request->input('division_id')
@@ -361,7 +361,7 @@ class UserController extends Controller
                 $request->input('mobile_number'),
                 '',
                 $request->input('roles'),
-                $request->input('permissions', []),
+                $this->extractPermissions($request),
                 $user->created_by,
                 auth()->user()->id,
                 $request->input('division_id')
@@ -508,6 +508,25 @@ class UserController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Decode permissions submitted as a JSON string or array.
+     */
+    private function extractPermissions(Request $request): array
+    {
+        $permissions = $request->input('permissions', []);
+
+        if (is_string($permissions)) {
+            $decoded = json_decode($permissions, true);
+            $permissions = is_array($decoded) ? $decoded : [];
+        }
+
+        if (!is_array($permissions)) {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter($permissions, 'is_string')));
     }
 
     /**

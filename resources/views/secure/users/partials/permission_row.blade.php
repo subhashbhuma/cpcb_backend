@@ -90,7 +90,7 @@
         <td class="text-center perm-cell {{ $bgClass }}" style="width: 9%; vertical-align: middle;">
             @if($perm)
                 <div class="perm-check-wrapper" onclick="$(this).find('input').click(); event.stopPropagation();">
-                    <input type="checkbox" name="permissions[]" value="{{ $perm->name }}"
+                    <input type="checkbox" value="{{ $perm->name }}"
                         title="{{ $label }} permission for {{ $menu->title }}"
                         data-menu-title="{{ $menu->title }}"
                         data-action="{{ $action }}"
