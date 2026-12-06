@@ -8,7 +8,7 @@ class PublicationCategoryRepository
 {
     public function findForPublic($limit = 10)
     {
-        return PublicationCategory::where('is_published', 1)->limit($limit)->orderBy('id', 'DESC')->get();
+        return PublicationCategory::where('is_published', 1)->limit($limit)->orderBy('id')->get();
     }
     public function findAll()
     {

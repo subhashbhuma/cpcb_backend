@@ -707,7 +707,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/annual_report/{annualReport}', [AnnualReportController::class, 'show'])->middleware('can:view annual report')->name('annual_report.show');
         Route::get('/annual_report/{annualReport}/edit', [AnnualReportController::class, 'edit'])->middleware('can:edit annual report')->name('annual_report.edit');
         Route::put('/annual_report/{annualReport}', [AnnualReportController::class, 'update'])->middleware('can:edit annual report')->name('annual_report.update');
-        Route::delete('/annual_report/{annualReport}', [AnnualReportController::class, 'destroy'])->middleware('can:delete annual report')->name('annual_report.destroy');
+        Route::post('/annual_report/{annualReport}', [AnnualReportController::class, 'destroy'])->middleware('can:delete annual report')->name('annual_report.destroy');
         Route::post('/annual_report/fetch-for-datatable', [AnnualReportController::class, 'fetchForDatatable'])->middleware('can:view annual report')->name('annual_report.fetch-for-datatable');
         Route::put('/annual_report/approve/{annualReport}', [AnnualReportController::class, 'approve'])->middleware('can:approve annual report')->name('annual_report.approve');
         Route::put('/annual_report/publish/{annualReport}', [AnnualReportController::class, 'publish'])->middleware('can:publish annual report')->name('annual_report.publish');
