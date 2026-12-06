@@ -460,7 +460,7 @@ class TenderController extends Controller
             }
 
             // --- SORTING & PAGINATION ---
-            $sortField = $request->get('sort', 'publish_date');
+            $sortField = $request->get('sort', 'start_date');
             $sortOrder = $request->get('order', 'DESC');
             $query->orderBy($sortField, $sortOrder);
 
