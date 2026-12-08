@@ -1278,35 +1278,6 @@ Route::get('/diagnose', function () {
     return response()->json($results, 200, [], JSON_PRETTY_PRINT);
 });
 
-Route::get('/run-migrations', function () {
-    try {
-        Artisan::call('migrate', ['--force' => true]);
-        return response()->json([
-            'status' => true,
-            'message' => 'Migrations run successfully',
-            'output' => Artisan::output(),
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => false,
-            'message' => 'Migration failed',
-            'error' => $e->getMessage(),
-        ], 500);
-    }
-});
-
-Route::get('/view-logs', function () {
-    $logPath = storage_path('logs/laravel.log');
-    if (!file_exists($logPath)) {
-        return 'Log file does not exist.';
-    }
-    
-    $file = file($logPath);
-    $lines = array_slice($file, -100); // last 100 lines
-    
-    return response(implode("", $lines), 200, ['Content-Type' => 'text/plain']);
-});
-
 Route::get('/openpdffile.php', function (\Illuminate\Http\Request $request) {
     $id = $request->query('id');
     if ($id) {

@@ -46,8 +46,8 @@
                                 </div>
 
                                 <div class="form-group col-md-6 col-12">
-                                    <label class="form-label">File (Hindi): <span class="text-danger">*</span></label>
-                                    <input type="file" name="file_name_hi" class="form-control" accept=".pdf" required />
+                                    <label class="form-label">File (Hindi):</label>
+                                    <input type="file" name="file_name_hi" class="form-control" accept=".pdf" />
                                     <small class="text-muted">Allowed types: pdf. Max: 50MB</small>
                                 </div>
                             </div>

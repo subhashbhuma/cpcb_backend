@@ -22,6 +22,8 @@ class DecryptEncryptedFields
         'content_hi',
         'embed_code',
         'icon_png',
+        'title',
+        'title_hi'
     ];
 
     /**

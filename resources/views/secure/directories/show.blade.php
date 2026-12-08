@@ -74,7 +74,7 @@
                         <div class="col-md-6 col-12 mb-3 card py-2 bg-light">
                             <label class="form-label">Created Date:</label>
                             <p class="mb-0">
-                                {{ $directory->created_at->format('d M Y') }}
+                                {{ $directory?->created_at?->format('d M Y') }}
                             </p>
                         </div>
                         <div class="col-md-6 col-12 mb-3 card py-2 bg-light">
@@ -87,7 +87,7 @@
                         <div class="col-md-6 col-12 mb-3 card py-2 bg-light">
                             <label class="form-label">Updated Date:</label>
                             <p class="mb-0">
-                                {{ $directory->updated_at->format('d M Y') }}
+                                {{ $directory?->updated_at?->format('d M Y') }}
                             </p>
                         </div>
                         <div class="col-md-6 col-12 mb-3 card py-2 bg-light">
