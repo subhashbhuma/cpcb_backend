@@ -10,8 +10,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Cast show_order to bigint. Uses USING to convert existing string values to bigint.
-        DB::statement("ALTER TABLE directories ALTER COLUMN show_order TYPE bigint USING (show_order::bigint);");
+        // Drop existing string default before casting show_order to bigint on PostgreSQL.
+        DB::statement("ALTER TABLE directories ALTER COLUMN show_order DROP DEFAULT;");
+        DB::statement("ALTER TABLE directories ALTER COLUMN show_order TYPE bigint USING (NULLIF(TRIM(show_order::text), '')::bigint);");
         DB::statement("ALTER TABLE directories ALTER COLUMN show_order SET DEFAULT 1;");
     }
 
@@ -21,6 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         // Revert to character varying if needed (safe fallback).
+        DB::statement("ALTER TABLE directories ALTER COLUMN show_order DROP DEFAULT;");
         DB::statement("ALTER TABLE directories ALTER COLUMN show_order TYPE character varying USING (show_order::text);");
         DB::statement("ALTER TABLE directories ALTER COLUMN show_order SET DEFAULT '1';");
     }

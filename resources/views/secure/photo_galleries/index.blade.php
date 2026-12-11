@@ -135,7 +135,7 @@
                         $.ajax({
                             url: "{{ route('photo-gallery.destroy', ':id') }}".replace(
                                 ':id', roleId),
-                            type: "DELETE",
+                            type: "POST",
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },

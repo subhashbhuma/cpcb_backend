@@ -122,7 +122,7 @@ Route::middleware('referer.check')->group(function () {
         Route::post('/users/reset-password/{user}', [UserController::class, 'resetPassword'])->middleware('can:reset password')->name('users.reset-password');
         Route::post('/users/unlock-account/{user}', [UserController::class, 'unlockAccount'])->withTrashed()->name('users.unlock-account');
         Route::put('/users/{user}', [UserController::class, 'update'])->middleware('can:edit user')->name('users.update');
-        Route::delete('/users/{user}', [UserController::class, 'destroy'])->middleware('can:delete user')->name('users.destroy');
+        Route::post('/users/{user}', [UserController::class, 'destroy'])->middleware('can:delete user')->name('users.destroy');
         Route::post('/users/{id}/restore', [UserController::class, 'restore'])->middleware('can:delete user')->name('users.restore');
         Route::post('/users/fetch-for-datatable', [UserController::class, 'fetchForDatatable'])->middleware('can:view user')->name('users.fetch-for-datatable');
 
@@ -134,7 +134,7 @@ Route::middleware('referer.check')->group(function () {
         Route::post('/employee', [EmployeeController::class, 'store'])->middleware('can:add employee')->name('employee.store');
         Route::get('/employee/{employee}/edit', [EmployeeController::class, 'edit'])->middleware('can:edit employee')->name('employee.edit');
         Route::put('/employee/{employee}', [EmployeeController::class, 'update'])->middleware('can:edit employee')->name('employee.update');
-        Route::delete('/employee/{employee}', [EmployeeController::class, 'destroy'])->middleware('can:delete employee')->name('employee.destroy');
+        Route::post('/employee/{employee}', [EmployeeController::class, 'destroy'])->middleware('can:delete employee')->name('employee.destroy');
         Route::post('/employee/fetch-for-datatable', [EmployeeController::class, 'fetchForDatatable'])->middleware('can:view employee')->name('employee.fetch-for-datatable');
         Route::post('/employee/bulk-import', [EmployeeController::class, 'bulkImport'])->middleware('can:add employee')->name('employee.bulk-import');
         Route::get('/employee/download-format', [EmployeeController::class, 'downloadFormat'])->middleware('can:view employee')->name('employee.download-format');
@@ -148,7 +148,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/roles/{role}', [RoleController::class, 'show'])->middleware('can:view role')->name('roles.show');
         Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])->middleware('can:edit role')->name('roles.edit');
         Route::put('/roles/{role}', [RoleController::class, 'update'])->middleware('can:edit role')->name('roles.update');
-        Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->middleware('can:delete role')->name('roles.destroy');
+        Route::post('/roles/{role}', [RoleController::class, 'destroy'])->middleware('can:delete role')->name('roles.destroy');
         Route::post('/roles/fetch-for-datatable', [RoleController::class, 'fetchRolesForDatatable'])->middleware('can:view role')->name('roles.fetch-for-datatable');
 
         // ------------------------------------
@@ -160,7 +160,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/menus/{menu}', [MenuController::class, 'show'])->middleware('can:view menu')->name('menus.show');
         Route::get('/menus/{menu}/edit', [MenuController::class, 'edit'])->middleware('can:edit menu')->name('menus.edit');
         Route::put('/menus/{menu}', [MenuController::class, 'update'])->middleware('can:edit menu')->name('menus.update');
-        Route::delete('/menus/{menu}', [MenuController::class, 'destroy'])->middleware('can:delete menu')->name('menus.destroy');
+        Route::post('/menus/{menu}', [MenuController::class, 'destroy'])->middleware('can:delete menu')->name('menus.destroy');
         Route::post('/menus/update-order', [MenuController::class, 'updateOrder'])->middleware('can:view menu')->name('menus.updateOrder');
 
         // ------------------------------------
@@ -171,7 +171,7 @@ Route::middleware('referer.check')->group(function () {
         Route::post('/employee-menus', [EmployeeMenuController::class, 'store'])->middleware('can:add employee menu')->name('employee-menus.store');
         Route::get('/employee-menus/{menu}/edit', [EmployeeMenuController::class, 'edit'])->middleware('can:edit employee menu')->name('employee-menus.edit');
         Route::put('/employee-menus/{menu}', [EmployeeMenuController::class, 'update'])->middleware('can:edit employee menu')->name('employee-menus.update');
-        Route::delete('/employee-menus/{menu}', [EmployeeMenuController::class, 'destroy'])->middleware('can:delete employee menu')->name('employee-menus.destroy');
+        Route::post('/employee-menus/{menu}', [EmployeeMenuController::class, 'destroy'])->middleware('can:delete employee menu')->name('employee-menus.destroy');
         Route::post('/employee-menus/update-order', [EmployeeMenuController::class, 'updateOrder'])->middleware('can:view employee menu')->name('employee-menus.updateOrder');
 
         // ------------------------------------
@@ -196,7 +196,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/tender_category/{tenderCategory}', [TenderCategoryController::class, 'show'])->middleware('can:view tender category')->name('tender_category.show');
         Route::get('/tender_category/{tenderCategory}/edit', [TenderCategoryController::class, 'edit'])->middleware('can:edit tender category')->name('tender_category.edit');
         Route::put('/tender_category/{tenderCategory}', [TenderCategoryController::class, 'update'])->middleware('can:edit tender category')->name('tender_category.update');
-        Route::delete('/tender_category/{tenderCategory}', [TenderCategoryController::class, 'destroy'])->middleware('can:delete tender category')->name('tender_category.destroy');
+        Route::post('/tender_category/{tenderCategory}', [TenderCategoryController::class, 'destroy'])->middleware('can:delete tender category')->name('tender_category.destroy');
         Route::post('/tender_category/fetch-for-datatable', [TenderCategoryController::class, 'fetchForDatatable'])->middleware('can:view tender category')->name('tender_category.fetch-for-datatable');
         Route::put('/tender_category/approve/{tenderCategory}', [TenderCategoryController::class, 'approve'])->middleware('can:approve tender category')->name('tender_category.approve');
         Route::put('/tender_category/publish/{tenderCategory}', [TenderCategoryController::class, 'publish'])->middleware('can:publish tender category')->name('tender_category.publish');
@@ -210,7 +210,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/zonal_office/{zonalOffice}', [ZonalOfficeController::class, 'show'])->middleware('can:view zonal office')->name('zonal_office.show');
         Route::get('/zonal_office/{zonalOffice}/edit', [ZonalOfficeController::class, 'edit'])->middleware('can:edit zonal office')->name('zonal_office.edit');
         Route::put('/zonal_office/{zonalOffice}', [ZonalOfficeController::class, 'update'])->middleware('can:edit zonal office')->name('zonal_office.update');
-        Route::delete('/zonal_office/{zonalOffice}', [ZonalOfficeController::class, 'destroy'])->middleware('can:delete zonal office')->name('zonal_office.destroy');
+        Route::post('/zonal_office/{zonalOffice}', [ZonalOfficeController::class, 'destroy'])->middleware('can:delete zonal office')->name('zonal_office.destroy');
         Route::post('/zonal_office/fetch-for-datatable', [ZonalOfficeController::class, 'fetchForDatatable'])->middleware('can:view zonal office')->name('zonal_office.fetch-for-datatable');
         Route::put('/zonal_office/approve/{zonalOffice}', [ZonalOfficeController::class, 'approve'])->middleware('can:approve zonal office')->name('zonal_office.approve');
         Route::put('/zonal_office/publish/{zonalOffice}', [ZonalOfficeController::class, 'publish'])->middleware('can:publish zonal office')->name('zonal_office.publish');
@@ -225,7 +225,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/tenders/{tender}', [TenderController::class, 'show'])->middleware('can:view tender')->name('tenders.show');
         Route::get('/tenders/{tender}/edit', [TenderController::class, 'edit'])->middleware('can:edit tender')->name('tenders.edit');
         Route::put('/tenders/{tender}', [TenderController::class, 'update'])->middleware('can:edit tender')->name('tenders.update');
-        Route::delete('/tenders/{tender}', [TenderController::class, 'destroy'])->middleware('can:delete tender')->name('tenders.destroy');
+        Route::post('/tenders/{tender}', [TenderController::class, 'destroy'])->middleware('can:delete tender')->name('tenders.destroy');
         Route::post('/tenders/fetch-for-datatable', [TenderController::class, 'fetchForDatatable'])->middleware('can:view tender')->name('tenders.fetch-for-datatable');
         Route::put('/tenders/approve/{tender}', [TenderController::class, 'approve'])->middleware('can:approve tender')->name('tenders.approve');
         Route::put('/tenders/publish/{tender}', [TenderController::class, 'publish'])->middleware('can:publish tender')->name('tenders.publish');
@@ -244,7 +244,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/direction/{direction}', [DirectionController::class, 'show'])->middleware('can:view direction')->name('direction.show');
         Route::get('/direction/{direction}/edit', [DirectionController::class, 'edit'])->middleware('can:edit direction')->name('direction.edit');
         Route::put('/direction/{direction}', [DirectionController::class, 'update'])->middleware('can:edit direction')->name('direction.update');
-        Route::delete('/direction/{direction}', [DirectionController::class, 'destroy'])->middleware('can:delete direction')->name('direction.destroy');
+        Route::post('/direction/{direction}', [DirectionController::class, 'destroy'])->middleware('can:delete direction')->name('direction.destroy');
         Route::post('/direction/fetch-dependencies', [DirectionController::class, 'fetchDependencies'])->name('direction.fetch-dependencies');
         Route::post('/direction/fetch-for-datatable', [DirectionController::class, 'fetchForDatatable'])->middleware('can:view direction')->name('direction.fetch-for-datatable');
         Route::put('/direction/approve/{direction}', [DirectionController::class, 'approve'])->middleware('can:approve direction')->name('direction.approve');
@@ -259,7 +259,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/letters-issued/{lettersIssued}', [LettersIssuedController::class, 'show'])->middleware('can:view letters_issued')->name('letters-issued.show');
         Route::get('/letters-issued/{lettersIssued}/edit', [LettersIssuedController::class, 'edit'])->middleware('can:edit letters_issued')->name('letters-issued.edit');
         Route::put('/letters-issued/{lettersIssued}', [LettersIssuedController::class, 'update'])->middleware('can:edit letters_issued')->name('letters-issued.update');
-        Route::delete('/letters-issued/{lettersIssued}', [LettersIssuedController::class, 'destroy'])->middleware('can:delete letters_issued')->name('letters-issued.destroy');
+        Route::post('/letters-issued/{lettersIssued}', [LettersIssuedController::class, 'destroy'])->middleware('can:delete letters_issued')->name('letters-issued.destroy');
         Route::post('/letters-issued/fetch-for-datatable', [LettersIssuedController::class, 'fetchForDatatable'])->middleware('can:view letters_issued')->name('letters-issued.fetch-for-datatable');
         Route::put('/letters-issued/approve/{lettersIssued}', [LettersIssuedController::class, 'approve'])->middleware('can:approve letters_issued')->name('letters-issued.approve');
         Route::put('/letters-issued/publish/{lettersIssued}', [LettersIssuedController::class, 'publish'])->middleware('can:publish letters_issued')->name('letters-issued.publish');
@@ -273,7 +273,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/fortnightly-reports/{fortnightlyReport}', [FortnightlyReportController::class, 'show'])->middleware('can:view fortnightly report')->name('fortnightly-reports.show');
         Route::get('/fortnightly-reports/{fortnightlyReport}/edit', [FortnightlyReportController::class, 'edit'])->middleware('can:edit fortnightly report')->name('fortnightly-reports.edit');
         Route::put('/fortnightly-reports/{fortnightlyReport}', [FortnightlyReportController::class, 'update'])->middleware('can:edit fortnightly report')->name('fortnightly-reports.update');
-        Route::delete('/fortnightly-reports/{fortnightlyReport}', [FortnightlyReportController::class, 'destroy'])->middleware('can:delete fortnightly report')->name('fortnightly-reports.destroy');
+        Route::post('/fortnightly-reports/{fortnightlyReport}', [FortnightlyReportController::class, 'destroy'])->middleware('can:delete fortnightly report')->name('fortnightly-reports.destroy');
         Route::post('/fortnightly-reports/fetch-for-datatable', [FortnightlyReportController::class, 'fetchForDatatable'])->middleware('can:view fortnightly report')->name('fortnightly-reports.fetch-for-datatable');
         Route::put('/fortnightly-reports/approve/{fortnightlyReport}', [FortnightlyReportController::class, 'approve'])->middleware('can:approve fortnightly report')->name('fortnightly-reports.approve');
         Route::put('/fortnightly-reports/publish/{fortnightlyReport}', [FortnightlyReportController::class, 'publish'])->middleware('can:publish fortnightly report')->name('fortnightly-reports.publish');
@@ -294,7 +294,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/pages/{page}', [PageController::class, 'show'])->middleware(['can:view page', 'check.menu.permission'])->name('pages.show');
         Route::get('/pages/{page}/edit', [PageController::class, 'edit'])->middleware(['can:edit page', 'check.menu.permission'])->name('pages.edit');
         Route::put('/pages/{page}', [PageController::class, 'update'])->middleware(['can:edit page', 'check.menu.permission'])->name('pages.update');
-        Route::delete('/pages/{page}', [PageController::class, 'destroy'])->middleware(['can:delete page', 'check.menu.permission'])->name('pages.destroy');
+        Route::post('/pages/{page}', [PageController::class, 'destroy'])->middleware(['can:delete page', 'check.menu.permission'])->name('pages.destroy');
         Route::post('/pages/fetch-for-datatable', [PageController::class, 'fetchForDatatable'])->middleware(['can:view page', 'check.menu.permission'])->name('pages.fetch-for-datatable');
         Route::delete('/pages/files/{pageFile}', [PageController::class, 'destroyFile'])->middleware(['can:delete page', 'check.menu.permission'])->name('pages.files.destroy');
         Route::put('/pages/files/{pageFile}', [PageController::class, 'updateFile'])->middleware(['can:edit page', 'check.menu.permission'])->name('pages.files.update');
@@ -313,7 +313,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/page_category/{pageCategory}', [PageCategoryController::class, 'show'])->middleware('can:view page category')->name('page_category.show');
         Route::get('/page_category/{pageCategory}/edit', [PageCategoryController::class, 'edit'])->middleware('can:edit page category')->name('page_category.edit');
         Route::put('/page_category/{pageCategory}', [PageCategoryController::class, 'update'])->middleware('can:edit page category')->name('page_category.update');
-        Route::delete('/page_category/{pageCategory}', [PageCategoryController::class, 'destroy'])->middleware('can:delete page category')->name('page_category.destroy');
+        Route::post('/page_category/{pageCategory}', [PageCategoryController::class, 'destroy'])->middleware('can:delete page category')->name('page_category.destroy');
         Route::post('/page_category/fetch-for-datatable', [PageCategoryController::class, 'fetchForDatatable'])->middleware('can:view page category')->name('page_category.fetch-for-datatable');
         Route::put('/page_category/approve/{pageCategory}', [PageCategoryController::class, 'approve'])->middleware('can:approve page category')->name('page_category.approve');
         Route::put('/page_category/publish/{pageCategory}', [PageCategoryController::class, 'publish'])->middleware('can:publish page category')->name('page_category.publish');
@@ -327,7 +327,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/query_form_subject/{queryFormSubject}', [QueryFormSubjectController::class, 'show'])->middleware('can:view query form subject')->name('query_form_subject.show');
         Route::get('/query_form_subject/{queryFormSubject}/edit', [QueryFormSubjectController::class, 'edit'])->middleware('can:edit query form subject')->name('query_form_subject.edit');
         Route::put('/query_form_subject/{queryFormSubject}', [QueryFormSubjectController::class, 'update'])->middleware('can:edit query form subject')->name('query_form_subject.update');
-        Route::delete('/query_form_subject/{queryFormSubject}', [QueryFormSubjectController::class, 'destroy'])->middleware('can:delete query form subject')->name('query_form_subject.destroy');
+        Route::post('/query_form_subject/{queryFormSubject}', [QueryFormSubjectController::class, 'destroy'])->middleware('can:delete query form subject')->name('query_form_subject.destroy');
         Route::post('/query_form_subject/fetch-for-datatable', [QueryFormSubjectController::class, 'fetchForDatatable'])->middleware('can:view query form subject')->name('query_form_subject.fetch-for-datatable');
         Route::put('/query_form_subject/approve/{queryFormSubject}', [QueryFormSubjectController::class, 'approve'])->middleware('can:approve query form subject')->name('query_form_subject.approve');
         Route::put('/query_form_subject/publish/{queryFormSubject}', [QueryFormSubjectController::class, 'publish'])->middleware('can:publish query form subject')->name('query_form_subject.publish');
@@ -341,7 +341,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/complaint_form_subject/{complaintFormSubject}', [ComplaintFormSubjectController::class, 'show'])->middleware('can:view complaint form subject')->name('complaint_form_subject.show');
         Route::get('/complaint_form_subject/{complaintFormSubject}/edit', [ComplaintFormSubjectController::class, 'edit'])->middleware('can:edit complaint form subject')->name('complaint_form_subject.edit');
         Route::put('/complaint_form_subject/{complaintFormSubject}', [ComplaintFormSubjectController::class, 'update'])->middleware('can:edit complaint form subject')->name('complaint_form_subject.update');
-        Route::delete('/complaint_form_subject/{complaintFormSubject}', [ComplaintFormSubjectController::class, 'destroy'])->middleware('can:delete complaint form subject')->name('complaint_form_subject.destroy');
+        Route::post('/complaint_form_subject/{complaintFormSubject}', [ComplaintFormSubjectController::class, 'destroy'])->middleware('can:delete complaint form subject')->name('complaint_form_subject.destroy');
         Route::post('/complaint_form_subject/fetch-for-datatable', [ComplaintFormSubjectController::class, 'fetchForDatatable'])->middleware('can:view complaint form subject')->name('complaint_form_subject.fetch-for-datatable');
         Route::put('/complaint_form_subject/approve/{complaintFormSubject}', [ComplaintFormSubjectController::class, 'approve'])->middleware('can:approve complaint form subject')->name('complaint_form_subject.approve');
         Route::put('/complaint_form_subject/publish/{complaintFormSubject}', [ComplaintFormSubjectController::class, 'publish'])->middleware('can:publish complaint form subject')->name('complaint_form_subject.publish');
@@ -353,7 +353,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/feedback/{feedback}', [FeedbackController::class, 'show'])->middleware('can:view feedback')->name('feedback.show');
         Route::get('/feedback/{feedback}/edit', [FeedbackController::class, 'edit'])->middleware('can:edit feedback')->name('feedback.edit');
         Route::put('/feedback/{feedback}', [FeedbackController::class, 'update'])->middleware('can:edit feedback')->name('feedback.update');
-        Route::delete('/feedback/{feedback}', [FeedbackController::class, 'destroy'])->middleware('can:delete feedback')->name('feedback.destroy');
+        Route::post('/feedback/{feedback}', [FeedbackController::class, 'destroy'])->middleware('can:delete feedback')->name('feedback.destroy');
         Route::post('/feedback/fetch-for-datatable', [FeedbackController::class, 'fetchForDatatable'])->middleware('can:view feedback')->name('feedback.fetch-for-datatable');
         Route::post('/feedback/{feedback}/send-revert', [FeedbackController::class, 'sendRevert'])->middleware('can:respond to feedback')->name('feedback.send-revert');
 
@@ -364,7 +364,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/complaint/{complaint}', [ComplaintController::class, 'show'])->middleware('can:view complaint')->name('complaint.show');
         Route::get('/complaint/{complaint}/edit', [ComplaintController::class, 'edit'])->middleware('can:edit complaint')->name('complaint.edit');
         Route::put('/complaint/{complaint}', [ComplaintController::class, 'update'])->middleware('can:edit complaint')->name('complaint.update');
-        Route::delete('/complaint/{complaint}', [ComplaintController::class, 'destroy'])->middleware('can:delete complaint')->name('complaint.destroy');
+        Route::post('/complaint/{complaint}', [ComplaintController::class, 'destroy'])->middleware('can:delete complaint')->name('complaint.destroy');
         Route::post('/complaint/fetch-for-datatable', [ComplaintController::class, 'fetchForDatatable'])->middleware('can:view complaint')->name('complaint.fetch-for-datatable');
         Route::post('/complaint/{complaint}/send-revert', [ComplaintController::class, 'sendRevert'])->middleware('can:respond to complaint')->name('complaint.send-revert');
 
@@ -377,7 +377,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/sliders/{slider}', [SliderController::class, 'show'])->middleware('can:view slider')->name('sliders.show');
         Route::get('/sliders/{slider}/edit', [SliderController::class, 'edit'])->middleware('can:edit slider')->name('sliders.edit');
         Route::put('/sliders/{slider}', [SliderController::class, 'update'])->middleware('can:edit slider')->name('sliders.update');
-        Route::delete('/sliders/{slider}', [SliderController::class, 'destroy'])->middleware('can:delete slider')->name('sliders.destroy');
+        Route::post('/sliders/{slider}', [SliderController::class, 'destroy'])->middleware('can:delete slider')->name('sliders.destroy');
         Route::post('/sliders/fetch-for-datatable', [SliderController::class, 'fetchForDatatable'])->middleware('can:view slider')->name('sliders.fetch-for-datatable');
         Route::put('/sliders/approve/{slider}', [SliderController::class, 'approve'])->middleware('can:approve slider')->name('sliders.approve');
         Route::put('/sliders/publish/{slider}', [SliderController::class, 'publish'])->middleware('can:publish slider')->name('sliders.publish');
@@ -391,7 +391,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->middleware('can:view announcement')->name('announcements.show');
         Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->middleware('can:edit announcement')->name('announcements.edit');
         Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->middleware('can:edit announcement')->name('announcements.update');
-        Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->middleware('can:delete announcement')->name('announcements.destroy');
+        Route::post('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->middleware('can:delete announcement')->name('announcements.destroy');
         Route::post('/announcements/fetch-for-datatable', [AnnouncementController::class, 'fetchForDatatable'])->middleware('can:view announcement')->name('announcements.fetch-for-datatable');
         Route::put('/announcements/approve/{announcement}', [AnnouncementController::class, 'approve'])->middleware('can:approve announcement')->name('announcements.approve');
         Route::put('/announcements/publish/{announcement}', [AnnouncementController::class, 'publish'])->middleware('can:publish announcement')->name('announcements.publish');
@@ -405,7 +405,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/government-portals/{governmentPortal}', [GovernmentPortalController::class, 'show'])->middleware('can:view government portal')->name('government-portals.show');
         Route::get('/government-portals/{governmentPortal}/edit', [GovernmentPortalController::class, 'edit'])->middleware('can:edit government portal')->name('government-portals.edit');
         Route::put('/government-portals/{governmentPortal}', [GovernmentPortalController::class, 'update'])->middleware('can:edit government portal')->name('government-portals.update');
-        Route::delete('/government-portals/{governmentPortal}', [GovernmentPortalController::class, 'destroy'])->middleware('can:delete government portal')->name('government-portals.destroy');
+        Route::post('/government-portals/{governmentPortal}', [GovernmentPortalController::class, 'destroy'])->middleware('can:delete government portal')->name('government-portals.destroy');
         Route::post('/government-portals/fetch-for-datatable', [GovernmentPortalController::class, 'fetchForDatatable'])->middleware('can:view government portal')->name('government-portals.fetch-for-datatable');
         Route::put('/government-portals/approve/{governmentPortal}', [GovernmentPortalController::class, 'approve'])->middleware('can:approve government portal')->name('government-portals.approve');
         Route::put('/government-portals/publish/{governmentPortal}', [GovernmentPortalController::class, 'publish'])->middleware('can:publish government portal')->name('government-portals.publish');
@@ -419,7 +419,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/quick-links/{quickLink}', [QuickLinkController::class, 'show'])->middleware('can:view quick link')->name('quick-links.show');
         Route::get('/quick-links/{quickLink}/edit', [QuickLinkController::class, 'edit'])->middleware('can:edit quick link')->name('quick-links.edit');
         Route::put('/quick-links/{quickLink}', [QuickLinkController::class, 'update'])->middleware('can:edit quick link')->name('quick-links.update');
-        Route::delete('/quick-links/{quickLink}', [QuickLinkController::class, 'destroy'])->middleware('can:delete quick link')->name('quick-links.destroy');
+        Route::post('/quick-links/{quickLink}', [QuickLinkController::class, 'destroy'])->middleware('can:delete quick link')->name('quick-links.destroy');
         Route::post('/quick-links/fetch-for-datatable', [QuickLinkController::class, 'fetchForDatatable'])->middleware('can:view quick link')->name('quick-links.fetch-for-datatable');
         Route::put('/quick-links/approve/{quickLink}', [QuickLinkController::class, 'approve'])->middleware('can:approve quick link')->name('quick-links.approve');
         Route::put('/quick-links/publish/{quickLink}', [QuickLinkController::class, 'publish'])->middleware('can:publish quick link')->name('quick-links.publish');
@@ -433,7 +433,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/circulars/{circular}', [CircularController::class, 'show'])->middleware('can:view circular')->name('circulars.show');
         Route::get('/circulars/{circular}/edit', [CircularController::class, 'edit'])->middleware('can:edit circular')->name('circulars.edit');
         Route::put('/circulars/{circular}', [CircularController::class, 'update'])->middleware('can:edit circular')->name('circulars.update');
-        Route::delete('/circulars/{circular}', [CircularController::class, 'destroy'])->middleware('can:delete circular')->name('circulars.destroy');
+        Route::post('/circulars/{circular}', [CircularController::class, 'destroy'])->middleware('can:delete circular')->name('circulars.destroy');
         Route::post('/circulars/fetch-for-datatable', [CircularController::class, 'fetchForDatatable'])->middleware('can:view circular')->name('circulars.fetch-for-datatable');
         Route::post('/circulars/fetch-for-datatable-backend', [CircularController::class, 'fetchForDatatableBackend'])->middleware('can:view circular')->name('circulars.fetch-for-datatable-backend');
         Route::put('/circulars/approve/{circular}', [CircularController::class, 'approve'])->middleware('can:approve circular')->name('circulars.approve');
@@ -454,7 +454,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/events/{event}', [EventController::class, 'show'])->middleware('can:view event')->name('events.show');
         Route::get('/events/{event}/edit', [EventController::class, 'edit'])->middleware('can:edit event')->name('events.edit');
         Route::put('/events/{event}', [EventController::class, 'update'])->middleware('can:edit event')->name('events.update');
-        Route::delete('/events/{event}', [EventController::class, 'destroy'])->middleware('can:delete event')->name('events.destroy');
+        Route::post('/events/{event}', [EventController::class, 'destroy'])->middleware('can:delete event')->name('events.destroy');
         Route::post('/events/fetch-for-datatable', [EventController::class, 'fetchForDatatable'])->middleware('can:view event')->name('events.fetch-for-datatable');
         Route::put('/events/approve/{event}', [EventController::class, 'approve'])->middleware('can:approve event')->name('events.approve');
         Route::put('/events/publish/{event}', [EventController::class, 'publish'])->middleware('can:publish event')->name('events.publish');
@@ -470,7 +470,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/gallery-events/{galleryEvent}', [GalleryEventController::class, 'show'])->middleware('can:view gallery event')->name('gallery-event.show');
         Route::get('/gallery-events/{galleryEvent}/edit', [GalleryEventController::class, 'edit'])->middleware('can:edit gallery event')->name('gallery-event.edit');
         Route::put('/gallery-events/{galleryEvent}', [GalleryEventController::class, 'update'])->middleware('can:edit gallery event')->name('gallery-event.update');
-        Route::delete('/gallery-events/{galleryEvent}', [GalleryEventController::class, 'destroy'])->middleware('can:delete gallery event')->name('gallery-event.destroy');
+        Route::post('/gallery-events/{galleryEvent}', [GalleryEventController::class, 'destroy'])->middleware('can:delete gallery event')->name('gallery-event.destroy');
         Route::post('/gallery-events/fetch-for-datatable', [GalleryEventController::class, 'fetchForDatatable'])->middleware('can:view gallery event')->name('gallery-event.fetch-for-datatable');
         Route::put('/gallery-events/approve/{galleryEvent}', [GalleryEventController::class, 'approve'])->middleware('can:approve gallery event')->name('gallery-event.approve');
         Route::put('/gallery-events/publish/{galleryEvent}', [GalleryEventController::class, 'publish'])->middleware('can:publish gallery event')->name('gallery-event.publish');
@@ -484,7 +484,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/photo-gallery/{photoGallery}', [PhotoGalleryController::class, 'show'])->middleware('can:view photo gallery')->name('photo-gallery.show');
         Route::get('/photo-gallery/{photoGallery}/edit', [PhotoGalleryController::class, 'edit'])->middleware('can:edit photo gallery')->name('photo-gallery.edit');
         Route::put('/photo-gallery/{photoGallery}', [PhotoGalleryController::class, 'update'])->middleware('can:edit photo gallery')->name('photo-gallery.update');
-        Route::delete('/photo-gallery/{photoGallery}', [PhotoGalleryController::class, 'destroy'])->middleware('can:delete photo gallery')->name('photo-gallery.destroy');
+        Route::post('/photo-gallery/{photoGallery}', [PhotoGalleryController::class, 'destroy'])->middleware('can:delete photo gallery')->name('photo-gallery.destroy');
         Route::delete('/photo-gallery/files/{photoGalleryFile}', [PhotoGalleryController::class, 'destroyFile'])->middleware('can:delete photo gallery')->name('photo-gallery.files.destroy');
         Route::post('/photo-gallery/fetch-for-datatable', [PhotoGalleryController::class, 'fetchForDatatable'])->middleware('can:view photo gallery')->name('photo-gallery.fetch-for-datatable');
         Route::put('/photo-gallery/approve/{photoGallery}', [PhotoGalleryController::class, 'approve'])->middleware('can:approve photo gallery')->name('photo-gallery.approve');
@@ -499,7 +499,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/video-gallery/{videoGallery}', [VideoGalleryController::class, 'show'])->middleware('can:view video gallery')->name('video-gallery.show');
         Route::get('/video-gallery/{videoGallery}/edit', [VideoGalleryController::class, 'edit'])->middleware('can:edit video gallery')->name('video-gallery.edit');
         Route::put('/video-gallery/{videoGallery}', [VideoGalleryController::class, 'update'])->middleware('can:edit video gallery')->name('video-gallery.update');
-        Route::delete('/video-gallery/{videoGallery}', [VideoGalleryController::class, 'destroy'])->middleware('can:delete video gallery')->name('video-gallery.destroy');
+        Route::post('/video-gallery/{videoGallery}', [VideoGalleryController::class, 'destroy'])->middleware('can:delete video gallery')->name('video-gallery.destroy');
         Route::delete('/video-gallery/files/{videoGalleryFile}', [VideoGalleryController::class, 'destroyFile'])->middleware('can:delete video gallery')->name('video-gallery.files.destroy');
         Route::post('/video-gallery/fetch-for-datatable', [VideoGalleryController::class, 'fetchForDatatable'])->middleware('can:view video gallery')->name('video-gallery.fetch-for-datatable');
         Route::put('/video-gallery/approve/{videoGallery}', [VideoGalleryController::class, 'approve'])->middleware('can:approve video gallery')->name('video-gallery.approve');
@@ -514,7 +514,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/contact-details/{contactDetail}', [ContactDetailController::class, 'show'])->middleware('can:view contact detail')->name('contact-details.show');
         Route::get('/contact-details/{contactDetail}/edit', [ContactDetailController::class, 'edit'])->middleware('can:edit contact detail')->name('contact-details.edit');
         Route::put('/contact-details/{contactDetail}', [ContactDetailController::class, 'update'])->middleware('can:edit contact detail')->name('contact-details.update');
-        Route::delete('/contact-details/{contactDetail}', [ContactDetailController::class, 'destroy'])->middleware('can:delete contact detail')->name('contact-details.destroy');
+        Route::post('/contact-details/{contactDetail}', [ContactDetailController::class, 'destroy'])->middleware('can:delete contact detail')->name('contact-details.destroy');
         Route::post('/contact-details/fetch-for-datatable', [ContactDetailController::class, 'fetchForDatatable'])->middleware('can:view contact detail')->name('contact-details.fetch-for-datatable');
         Route::put('/contact-details/approve/{contactDetail}', [ContactDetailController::class, 'approve'])->middleware('can:approve contact detail')->name('contact-details.approve');
         Route::put('/contact-details/publish/{contactDetail}', [ContactDetailController::class, 'publish'])->middleware('can:publish contact detail')->name('contact-details.publish');
@@ -528,7 +528,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/social-medias/{socialMedia}', [SocialMediaController::class, 'show'])->middleware('can:view social media')->name('social-medias.show');
         Route::get('/social-medias/{socialMedia}/edit', [SocialMediaController::class, 'edit'])->middleware('can:edit social media')->name('social-medias.edit');
         Route::put('/social-medias/{socialMedia}', [SocialMediaController::class, 'update'])->middleware('can:edit social media')->name('social-medias.update');
-        Route::delete('/social-medias/{socialMedia}', [SocialMediaController::class, 'destroy'])->middleware('can:delete social media')->name('social-medias.destroy');
+        Route::post('/social-medias/{socialMedia}', [SocialMediaController::class, 'destroy'])->middleware('can:delete social media')->name('social-medias.destroy');
         Route::post('/social-medias/fetch-for-datatable', [SocialMediaController::class, 'fetchForDatatable'])->middleware('can:view social media')->name('social-medias.fetch-for-datatable');
         Route::put('/social-medias/approve/{socialMedia}', [SocialMediaController::class, 'approve'])->middleware('can:approve social media')->name('social-medias.approve');
         Route::put('/social-medias/publish/{socialMedia}', [SocialMediaController::class, 'publish'])->middleware('can:publish social media')->name('social-medias.publish');
@@ -542,7 +542,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/additional-logos/{additionalLogo}', [AdditionalLogoController::class, 'show'])->middleware('can:view additional logo')->name('additional-logos.show');
         Route::get('/additional-logos/{additionalLogo}/edit', [AdditionalLogoController::class, 'edit'])->middleware('can:edit additional logo')->name('additional-logos.edit');
         Route::put('/additional-logos/{additionalLogo}', [AdditionalLogoController::class, 'update'])->middleware('can:edit additional logo')->name('additional-logos.update');
-        Route::delete('/additional-logos/{additionalLogo}', [AdditionalLogoController::class, 'destroy'])->middleware('can:delete additional logo')->name('additional-logos.destroy');
+        Route::post('/additional-logos/{additionalLogo}', [AdditionalLogoController::class, 'destroy'])->middleware('can:delete additional logo')->name('additional-logos.destroy');
         Route::post('/additional-logos/fetch-for-datatable', [AdditionalLogoController::class, 'fetchForDatatable'])->middleware('can:view additional logo')->name('additional-logos.fetch-for-datatable');
         Route::put('/additional-logos/approve/{additionalLogo}', [AdditionalLogoController::class, 'approve'])->middleware('can:approve additional logo')->name('additional-logos.approve');
         Route::put('/additional-logos/publish/{additionalLogo}', [AdditionalLogoController::class, 'publish'])->middleware('can:publish additional logo')->name('additional-logos.publish');
@@ -556,7 +556,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/who-is-who/{whoIsWho}', [WhoIsWhoController::class, 'show'])->middleware('can:view who is who')->name('who-is-who.show');
         Route::get('/who-is-who/{whoIsWho}/edit', [WhoIsWhoController::class, 'edit'])->middleware('can:edit who is who')->name('who-is-who.edit');
         Route::put('/who-is-who/{whoIsWho}', [WhoIsWhoController::class, 'update'])->middleware('can:edit who is who')->name('who-is-who.update');
-        Route::delete('/who-is-who/{whoIsWho}', [WhoIsWhoController::class, 'destroy'])->middleware('can:delete who is who')->name('who-is-who.destroy');
+        Route::post('/who-is-who/{whoIsWho}', [WhoIsWhoController::class, 'destroy'])->middleware('can:delete who is who')->name('who-is-who.destroy');
         Route::post('/who-is-who/fetch-for-datatable', [WhoIsWhoController::class, 'fetchForDatatable'])->middleware('can:view who is who')->name('who-is-who.fetch-for-datatable');
         Route::put('/who-is-who/approve/{whoIsWho}', [WhoIsWhoController::class, 'approve'])->middleware('can:approve who is who')->name('who-is-who.approve');
         Route::put('/who-is-who/publish/{whoIsWho}', [WhoIsWhoController::class, 'publish'])->middleware('can:publish who is who')->name('who-is-who.publish');
@@ -570,7 +570,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/medias/{mediaLibrary}', [MediaController::class, 'show'])->middleware('can:view media')->name('medias.show');
         Route::get('/medias/{mediaLibrary}/edit', [MediaController::class, 'edit'])->middleware('can:edit media')->name('medias.edit');
         Route::put('/medias/{mediaLibrary}', [MediaController::class, 'update'])->middleware('can:edit media')->name('medias.update');
-        Route::delete('/medias/{mediaLibrary}', [MediaController::class, 'destroy'])->middleware('can:delete media')->name('medias.destroy');
+        Route::post('/medias/{mediaLibrary}', [MediaController::class, 'destroy'])->middleware('can:delete media')->name('medias.destroy');
         Route::post('/medias/fetch-for-datatable', [MediaController::class, 'fetchForDatatable'])->middleware('can:view media')->name('medias.fetch-for-datatable');
         Route::put('/medias/approve/{mediaLibrary}', [MediaController::class, 'approve'])->middleware('can:approve media')->name('medias.approve');
         Route::put('/medias/publish/{mediaLibrary}', [MediaController::class, 'publish'])->middleware('can:publish media')->name('medias.publish');
@@ -598,7 +598,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/jobs/{job}', [JobController::class, 'show'])->middleware('can:view job')->name('jobs.show');
         Route::get('/jobs/{job}/edit', [JobController::class, 'edit'])->middleware('can:edit job')->name('jobs.edit');
         Route::put('/jobs/{job}', [JobController::class, 'update'])->middleware('can:edit job')->name('jobs.update');
-        Route::delete('/jobs/{job}', [JobController::class, 'destroy'])->middleware('can:delete job')->name('jobs.destroy');
+        Route::post('/jobs/{job}', [JobController::class, 'destroy'])->middleware('can:delete job')->name('jobs.destroy');
         Route::post('/jobs/fetch-for-datatable', [JobController::class, 'fetchForDatatable'])->middleware('can:view job')->name('jobs.fetch-for-datatable');
         Route::put('/jobs/approve/{job}', [JobController::class, 'approve'])->middleware('can:approve job')->name('jobs.approve');
         Route::put('/jobs/publish/{job}', [JobController::class, 'publish'])->middleware('can:publish job')->name('jobs.publish');
@@ -613,7 +613,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/job-posts/{job_post}', [JobPostController::class, 'show'])->middleware('can:view job post')->name('job-posts.show');
         Route::get('/job-posts/{job_post}/edit', [JobPostController::class, 'edit'])->middleware('can:edit job post')->name('job-posts.edit');
         Route::put('/job-posts/{job_post}', [JobPostController::class, 'update'])->middleware('can:edit job post')->name('job-posts.update');
-        Route::delete('/job-posts/{job_post}', [JobPostController::class, 'destroy'])->middleware('can:delete job post')->name('job-posts.destroy');
+        Route::post('/job-posts/{job_post}', [JobPostController::class, 'destroy'])->middleware('can:delete job post')->name('job-posts.destroy');
         Route::post('/job-posts/fetch-for-datatable', [JobPostController::class, 'fetchForDatatable'])->middleware('can:view job post')->name('job-posts.fetch-for-datatable');
         Route::put('/job-posts/approve/{job_post}', [JobPostController::class, 'approve'])->middleware('can:approve job post')->name('job-posts.approve');
         Route::put('/job-posts/publish/{job_post}', [JobPostController::class, 'publish'])->middleware('can:publish job post')->name('job-posts.publish');
@@ -627,7 +627,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/recruitment-announcements/{recruitment_announcement}', [RecruitmentAnnouncementController::class, 'show'])->middleware('can:view recruitment announcement')->name('recruitment-announcements.show');
         Route::get('/recruitment-announcements/{recruitment_announcement}/edit', [RecruitmentAnnouncementController::class, 'edit'])->middleware('can:edit recruitment announcement')->name('recruitment-announcements.edit');
         Route::put('/recruitment-announcements/{recruitment_announcement}', [RecruitmentAnnouncementController::class, 'update'])->middleware('can:edit recruitment announcement')->name('recruitment-announcements.update');
-        Route::delete('/recruitment-announcements/{recruitment_announcement}', [RecruitmentAnnouncementController::class, 'destroy'])->middleware('can:delete recruitment announcement')->name('recruitment-announcements.destroy');
+        Route::post('/recruitment-announcements/{recruitment_announcement}', [RecruitmentAnnouncementController::class, 'destroy'])->middleware('can:delete recruitment announcement')->name('recruitment-announcements.destroy');
         Route::put('/recruitment-announcements/approve/{recruitment_announcement}', [RecruitmentAnnouncementController::class, 'approve'])->middleware('can:approve recruitment announcement')->name('recruitment-announcements.approve');
         Route::put('/recruitment-announcements/publish/{recruitment_announcement}', [RecruitmentAnnouncementController::class, 'publish'])->middleware('can:publish recruitment announcement')->name('recruitment-announcements.publish');
         Route::post('/recruitment-announcements/fetch-for-datatable', [RecruitmentAnnouncementController::class, 'fetchForDatatable'])->middleware('can:view recruitment announcement')->name('recruitment-announcements.fetch-for-datatable');
@@ -650,7 +650,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/division/{division}', [DivisionController::class, 'show'])->middleware('can:view division')->name('division.show');
         Route::get('/division/{division}/edit', [DivisionController::class, 'edit'])->middleware('can:edit division')->name('division.edit');
         Route::put('/division/{division}', [DivisionController::class, 'update'])->middleware('can:edit division')->name('division.update');
-        Route::delete('/division/{division}', [DivisionController::class, 'destroy'])->middleware('can:delete division')->name('division.destroy');
+        Route::post('/division/{division}', [DivisionController::class, 'destroy'])->middleware('can:delete division')->name('division.destroy');
         Route::post('/division/fetch-for-datatable', [DivisionController::class, 'fetchForDatatable'])->middleware('can:view division')->name('division.fetch-for-datatable');
         Route::put('/division/approve/{division}', [DivisionController::class, 'approve'])->middleware('can:approve division')->name('division.approve');
         Route::put('/division/publish/{division}', [DivisionController::class, 'publish'])->middleware('can:publish division')->name('division.publish');
@@ -664,7 +664,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/designation/{designation}', [DesignationController::class, 'show'])->middleware('can:view designation')->name('designation.show');
         Route::get('/designation/{designation}/edit', [DesignationController::class, 'edit'])->middleware('can:edit designation')->name('designation.edit');
         Route::put('/designation/{designation}', [DesignationController::class, 'update'])->middleware('can:edit designation')->name('designation.update');
-        Route::delete('/designation/{designation}', [DesignationController::class, 'destroy'])->middleware('can:delete designation')->name('designation.destroy');
+        Route::post('/designation/{designation}', [DesignationController::class, 'destroy'])->middleware('can:delete designation')->name('designation.destroy');
         Route::post('/designation/fetch-for-datatable', [DesignationController::class, 'fetchForDatatable'])->middleware('can:view designation')->name('designation.fetch-for-datatable');
         Route::put('/designation/approve/{designation}', [DesignationController::class, 'approve'])->middleware('can:approve designation')->name('designation.approve');
         Route::put('/designation/publish/{designation}', [DesignationController::class, 'publish'])->middleware('can:publish designation')->name('designation.publish');
@@ -678,7 +678,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/subject-area/{subjectArea}', [SubjectAreaController::class, 'show'])->middleware('can:view subject area')->name('subject-area.show');
         Route::get('/subject-area/{subjectArea}/edit', [SubjectAreaController::class, 'edit'])->middleware('can:edit subject area')->name('subject-area.edit');
         Route::put('/subject-area/{subjectArea}', [SubjectAreaController::class, 'update'])->middleware('can:edit subject area')->name('subject-area.update');
-        Route::delete('/subject-area/{subjectArea}', [SubjectAreaController::class, 'destroy'])->middleware('can:delete subject area')->name('subject-area.destroy');
+        Route::post('/subject-area/{subjectArea}', [SubjectAreaController::class, 'destroy'])->middleware('can:delete subject area')->name('subject-area.destroy');
         Route::post('/subject-area/fetch-for-datatable', [SubjectAreaController::class, 'fetchForDatatable'])->middleware('can:view subject area')->name('subject-area.fetch-for-datatable');
         Route::put('/subject-area/approve/{subjectArea}', [SubjectAreaController::class, 'approve'])->middleware('can:approve subject area')->name('subject-area.approve');
         Route::put('/subject-area/publish/{subjectArea}', [SubjectAreaController::class, 'publish'])->middleware('can:publish subject area')->name('subject-area.publish');
@@ -693,7 +693,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/technical_report/{technicalReport}', [TechnicalReportController::class, 'show'])->middleware('can:view technical report')->name('technical_report.show');
         Route::get('/technical_report/{technicalReport}/edit', [TechnicalReportController::class, 'edit'])->middleware('can:edit technical report')->name('technical_report.edit');
         Route::put('/technical_report/{technicalReport}', [TechnicalReportController::class, 'update'])->middleware('can:edit technical report')->name('technical_report.update');
-        Route::delete('/technical_report/{technicalReport}', [TechnicalReportController::class, 'destroy'])->middleware('can:delete technical report')->name('technical_report.destroy');
+        Route::post('/technical_report/{technicalReport}', [TechnicalReportController::class, 'destroy'])->middleware('can:delete technical report')->name('technical_report.destroy');
         Route::post('/technical_report/fetch-for-datatable', [TechnicalReportController::class, 'fetchForDatatable'])->middleware('can:view technical report')->name('technical_report.fetch-for-datatable');
         Route::put('/technical_report/approve/{technicalReport}', [TechnicalReportController::class, 'approve'])->middleware('can:approve technical report')->name('technical_report.approve');
         Route::put('/technical_report/publish/{technicalReport}', [TechnicalReportController::class, 'publish'])->middleware('can:publish technical report')->name('technical_report.publish');
@@ -721,7 +721,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/publication_category/{publicationCategory}', [PublicationCategoryController::class, 'show'])->middleware('can:view publication category')->name('publication_category.show');
         Route::get('/publication_category/{publicationCategory}/edit', [PublicationCategoryController::class, 'edit'])->middleware('can:edit publication category')->name('publication_category.edit');
         Route::put('/publication_category/{publicationCategory}', [PublicationCategoryController::class, 'update'])->middleware('can:edit publication category')->name('publication_category.update');
-        Route::delete('/publication_category/{publicationCategory}', [PublicationCategoryController::class, 'destroy'])->middleware('can:delete publication category')->name('publication_category.destroy');
+        Route::post('/publication_category/{publicationCategory}', [PublicationCategoryController::class, 'destroy'])->middleware('can:delete publication category')->name('publication_category.destroy');
         Route::post('/publication_category/fetch-for-datatable', [PublicationCategoryController::class, 'fetchForDatatable'])->middleware('can:view publication category')->name('publication_category.fetch-for-datatable');
         Route::put('/publication_category/approve/{publicationCategory}', [PublicationCategoryController::class, 'approve'])->middleware('can:approve publication category')->name('publication_category.approve');
         Route::put('/publication_category/publish/{publicationCategory}', [PublicationCategoryController::class, 'publish'])->middleware('can:publish publication category')->name('publication_category.publish');
@@ -735,7 +735,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/publication/{publication}', [PublicationController::class, 'show'])->middleware('can:view publication')->name('publication.show');
         Route::get('/publication/{publication}/edit', [PublicationController::class, 'edit'])->middleware('can:edit publication')->name('publication.edit');
         Route::put('/publication/{publication}', [PublicationController::class, 'update'])->middleware('can:edit publication')->name('publication.update');
-        Route::delete('/publication/{publication}', [PublicationController::class, 'destroy'])->middleware('can:delete publication')->name('publication.destroy');
+        Route::post('/publication/{publication}', [PublicationController::class, 'destroy'])->middleware('can:delete publication')->name('publication.destroy');
         Route::post('/publication/fetch-for-datatable', [PublicationController::class, 'fetchForDatatable'])->middleware('can:view publication')->name('publication.fetch-for-datatable');
         Route::post('/publication/fetch-publication-category', [PublicationController::class, 'fetchPublicationCategory'])->middleware('can:view publication category')->name('publication.fetch-publication-category');
         Route::put('/publication/approve/{publication}', [PublicationController::class, 'approve'])->middleware('can:approve publication')->name('publication.approve');
@@ -750,7 +750,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/regional_directory/{regionalDirectories}', [RegionalDirectoriesController::class, 'show'])->middleware('can:view regional directory')->name('regional_directories.show');
         Route::get('/regional_directory/{regionalDirectories}/edit', [RegionalDirectoriesController::class, 'edit'])->middleware('can:edit regional directory')->name('regional_directories.edit');
         Route::put('/regional_directory/{regionalDirectories}', [RegionalDirectoriesController::class, 'update'])->middleware('can:edit regional directory')->name('regional_directories.update');
-        Route::delete('/regional_directory/{regionalDirectories}', [RegionalDirectoriesController::class, 'destroy'])->middleware('can:delete regional directory')->name('regional_directories.destroy');
+        Route::post('/regional_directory/{regionalDirectories}', [RegionalDirectoriesController::class, 'destroy'])->middleware('can:delete regional directory')->name('regional_directories.destroy');
         Route::post('/regional_directory/fetch-for-datatable', [RegionalDirectoriesController::class, 'fetchForDatatable'])->middleware('can:view regional directory')->name('regional_directories.fetch-for-datatable');
         Route::put('/regional_directory/approve/{regionalDirectories}', [RegionalDirectoriesController::class, 'approve'])->middleware('can:approve regional directory')->name('regional_directories.approve');
         Route::put('/regional_directory/publish/{regionalDirectories}', [RegionalDirectoriesController::class, 'publish'])->middleware('can:publish regional directory')->name('regional_directories.publish');
@@ -762,7 +762,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/faq/{faq}', [FaqController::class, 'show'])->middleware('can:view faq')->name('faq.show');
         Route::get('/faq/{faq}/edit', [FaqController::class, 'edit'])->middleware('can:edit faq')->name('faq.edit');
         Route::put('/faq/{faq}', [FaqController::class, 'update'])->middleware('can:edit faq')->name('faq.update');
-        Route::delete('/faq/{faq}', [FaqController::class, 'destroy'])->middleware('can:delete faq')->name('faq.destroy');
+        Route::post('/faq/{faq}', [FaqController::class, 'destroy'])->middleware('can:delete faq')->name('faq.destroy');
         Route::post('/faq/fetch-for-datatable', [FaqController::class, 'fetchForDatatable'])->middleware('can:view faq')->name('faq.fetch-for-datatable');
         Route::put('/faq/approve/{faq}', [FaqController::class, 'approve'])->middleware('can:approve faq')->name('faq.approve');
         Route::put('/faq/publish/{faq}', [FaqController::class, 'publish'])->middleware('can:publish faq')->name('faq.publish');
@@ -777,7 +777,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/labs_category/{laboratoriesCategory}', [LabsCategoryController::class, 'show'])->middleware('can:view laboratories category')->name('labs_category.show');
         Route::get('/labs_category/{laboratoriesCategory}/edit', [LabsCategoryController::class, 'edit'])->middleware('can:edit laboratories category')->name('labs_category.edit');
         Route::put('/labs_category/{laboratoriesCategory}', [LabsCategoryController::class, 'update'])->middleware('can:edit laboratories category')->name('labs_category.update');
-        Route::delete('/labs_category/{laboratoriesCategory}', [LabsCategoryController::class, 'destroy'])->middleware('can:delete laboratories category')->name('labs_category.destroy');
+        Route::post('/labs_category/{laboratoriesCategory}', [LabsCategoryController::class, 'destroy'])->middleware('can:delete laboratories category')->name('labs_category.destroy');
         Route::post('/labs_category/fetch-for-datatable', [LabsCategoryController::class, 'fetchForDatatable'])->middleware('can:view laboratories category')->name('labs_category.fetch-for-datatable');
         Route::put('/labs_category/approve/{laboratoriesCategory}', [LabsCategoryController::class, 'approve'])->middleware('can:approve laboratories category')->name('labs_category.approve');
         Route::put('/labs_category/publish/{laboratoriesCategory}', [LabsCategoryController::class, 'publish'])->middleware('can:publish laboratories category')->name('labs_category.publish');
@@ -790,7 +790,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/labs/{laboratoriesPage}', [LabsPageController::class, 'show'])->middleware('can:view laboratories page')->name('labs.show');
         Route::get('/labs/{laboratoriesPage}/edit', [LabsPageController::class, 'edit'])->middleware('can:edit laboratories page')->name('labs.edit');
         Route::put('/labs/{laboratoriesPage}', [LabsPageController::class, 'update'])->middleware('can:edit laboratories page')->name('labs.update');
-        Route::delete('/labs/{laboratoriesPage}', [LabsPageController::class, 'destroy'])->middleware('can:delete laboratories page')->name('labs.destroy');
+        Route::post('/labs/{laboratoriesPage}', [LabsPageController::class, 'destroy'])->middleware('can:delete laboratories page')->name('labs.destroy');
         Route::post('/labs/fetch-for-datatable/{laboratoriesCategory}', [LabsPageController::class, 'fetchForDatatable'])->middleware('can:view laboratories page')->name('labs.fetch-for-datatable');
         Route::delete('/labs/files/{laboratoriesFile}', [LabsPageController::class, 'destroyFile'])->middleware('can:delete laboratories page file')->name('labs.files.destroy');
         Route::put('/labs/approve/{laboratoriesPage}', [LabsPageController::class, 'approve'])->middleware('can:approve laboratories page')->name('labs.approve');
@@ -807,7 +807,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/cpcb-portals/{portal}', [PortalController::class, 'show'])->middleware('can:view cpcb portal')->name('cpcb-portals.show');
         Route::get('/cpcb-portals/{portal}/edit', [PortalController::class, 'edit'])->middleware('can:edit cpcb portal')->name('cpcb-portals.edit');
         Route::put('/cpcb-portals/{portal}', [PortalController::class, 'update'])->middleware('can:edit cpcb portal')->name('cpcb-portals.update');
-        Route::delete('/cpcb-portals/{portal}', [PortalController::class, 'destroy'])->middleware('can:delete cpcb portal')->name('cpcb-portals.destroy');
+        Route::post('/cpcb-portals/{portal}', [PortalController::class, 'destroy'])->middleware('can:delete cpcb portal')->name('cpcb-portals.destroy');
         Route::post('/cpcb-portals/fetch-for-datatable', [PortalController::class, 'fetchForDatatable'])->middleware('can:view cpcb portal')->name('cpcb-portals.fetch-for-datatable');
         Route::put('/cpcb-portals/approve/{portal}', [PortalController::class, 'approve'])->middleware('can:approve cpcb portal')->name('cpcb-portals.approve');
         Route::put('/cpcb-portals/publish/{portal}', [PortalController::class, 'publish'])->middleware('can:publish cpcb portal')->name('cpcb-portals.publish');
@@ -822,7 +822,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/epr-portals/{eprPortal}', [EprPortalController::class, 'show'])->middleware('can:view epr portal')->name('epr-portals.show');
         Route::get('/epr-portals/{eprPortal}/edit', [EprPortalController::class, 'edit'])->middleware('can:edit epr portal')->name('epr-portals.edit');
         Route::put('/epr-portals/{eprPortal}', [EprPortalController::class, 'update'])->middleware('can:edit epr portal')->name('epr-portals.update');
-        Route::delete('/epr-portals/{eprPortal}', [EprPortalController::class, 'destroy'])->middleware('can:delete epr portal')->name('epr-portals.destroy');
+        Route::post('/epr-portals/{eprPortal}', [EprPortalController::class, 'destroy'])->middleware('can:delete epr portal')->name('epr-portals.destroy');
         Route::post('/epr-portals/fetch-for-datatable', [EprPortalController::class, 'fetchForDatatable'])->middleware('can:view epr portal')->name('epr-portals.fetch-for-datatable');
         Route::put('/epr-portals/approve/{eprPortal}', [EprPortalController::class, 'approve'])->middleware('can:approve epr portal')->name('epr-portals.approve');
         Route::put('/epr-portals/publish/{eprPortal}', [EprPortalController::class, 'publish'])->middleware('can:publish epr portal')->name('epr-portals.publish');
@@ -838,7 +838,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/latest-cpcbs/{latestCpcb}', [LatestCpcbController::class, 'show'])->middleware('can:view latest cpcb')->name('latest-cpcbs.show');
         Route::get('/latest-cpcbs/{latestCpcb}/edit', [LatestCpcbController::class, 'edit'])->middleware('can:edit latest cpcb')->name('latest-cpcbs.edit');
         Route::put('/latest-cpcbs/{latestCpcb}', [LatestCpcbController::class, 'update'])->middleware('can:edit latest cpcb')->name('latest-cpcbs.update');
-        Route::delete('/latest-cpcbs/{latestCpcb}', [LatestCpcbController::class, 'destroy'])->middleware('can:delete latest cpcb')->name('latest-cpcbs.destroy');
+        Route::post('/latest-cpcbs/{latestCpcb}', [LatestCpcbController::class, 'destroy'])->middleware('can:delete latest cpcb')->name('latest-cpcbs.destroy');
         Route::post('/latest-cpcbs/fetch-for-datatable', [LatestCpcbController::class, 'fetchForDatatable'])->middleware('can:view latest cpcb')->name('latest-cpcbs.fetch-for-datatable');
         Route::put('/latest-cpcbs/approve/{latestCpcb}', [LatestCpcbController::class, 'approve'])->middleware('can:approve latest cpcb')->name('latest-cpcbs.approve');
         Route::put('/latest-cpcbs/publish/{latestCpcb}', [LatestCpcbController::class, 'publish'])->middleware('can:publish latest cpcb')->name('latest-cpcbs.publish');
@@ -852,7 +852,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/ngt-court-cases/{ngtCourtCase}', [NgtCourtCaseController::class, 'show'])->middleware('can:view ngt court case')->name('ngt-court-cases.show');
         Route::get('/ngt-court-cases/{ngtCourtCase}/edit', [NgtCourtCaseController::class, 'edit'])->middleware('can:edit ngt court case')->name('ngt-court-cases.edit');
         Route::put('/ngt-court-cases/{ngtCourtCase}', [NgtCourtCaseController::class, 'update'])->middleware('can:edit ngt court case')->name('ngt-court-cases.update');
-        Route::delete('/ngt-court-cases/{ngtCourtCase}', [NgtCourtCaseController::class, 'destroy'])->middleware('can:delete ngt court case')->name('ngt-court-cases.destroy');
+        Route::post('/ngt-court-cases/{ngtCourtCase}', [NgtCourtCaseController::class, 'destroy'])->middleware('can:delete ngt court case')->name('ngt-court-cases.destroy');
         Route::post('/ngt-court-cases/fetch-for-datatable', [NgtCourtCaseController::class, 'fetchForDatatable'])->middleware('can:view ngt court case')->name('ngt-court-cases.fetch-for-datatable');
         Route::put('/ngt-court-cases/approve/{ngtCourtCase}', [NgtCourtCaseController::class, 'approve'])->middleware('can:approve ngt court case')->name('ngt-court-cases.approve');
         Route::put('/ngt-court-cases/publish/{ngtCourtCase}', [NgtCourtCaseController::class, 'publish'])->middleware('can:publish ngt court case')->name('ngt-court-cases.publish');
@@ -866,7 +866,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/quality-zones/{qualityZone}', [QualityZoneController::class, 'show'])->middleware('can:view quality zone')->name('quality-zones.show');
         Route::get('/quality-zones/{qualityZone}/edit', [QualityZoneController::class, 'edit'])->middleware('can:edit quality zone')->name('quality-zones.edit');
         Route::put('/quality-zones/{qualityZone}', [QualityZoneController::class, 'update'])->middleware('can:edit quality zone')->name('quality-zones.update');
-        Route::delete('/quality-zones/{qualityZone}', [QualityZoneController::class, 'destroy'])->middleware('can:delete quality zone')->name('quality-zones.destroy');
+        Route::post('/quality-zones/{qualityZone}', [QualityZoneController::class, 'destroy'])->middleware('can:delete quality zone')->name('quality-zones.destroy');
         Route::post('/quality-zones/fetch-for-datatable', [QualityZoneController::class, 'fetchForDatatable'])->middleware('can:view quality zone')->name('quality-zones.fetch-for-datatable');
         Route::put('/quality-zones/approve/{qualityZone}', [QualityZoneController::class, 'approve'])->middleware('can:approve quality zone')->name('quality-zones.approve');
         Route::put('/quality-zones/publish/{qualityZone}', [QualityZoneController::class, 'publish'])->middleware('can:publish quality zone')->name('quality-zones.publish');
@@ -880,7 +880,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/agra-air-qualities/{agraAirQuality}', [AgraAirQualityController::class, 'show'])->middleware('can:view agra air quality')->name('agra-air-qualities.show');
         Route::get('/agra-air-qualities/{agraAirQuality}/edit', [AgraAirQualityController::class, 'edit'])->middleware('can:edit agra air quality')->name('agra-air-qualities.edit');
         Route::put('/agra-air-qualities/{agraAirQuality}', [AgraAirQualityController::class, 'update'])->middleware('can:edit agra air quality')->name('agra-air-qualities.update');
-        Route::delete('/agra-air-qualities/{agraAirQuality}', [AgraAirQualityController::class, 'destroy'])->middleware('can:delete agra air quality')->name('agra-air-qualities.destroy');
+        Route::post('/agra-air-qualities/{agraAirQuality}', [AgraAirQualityController::class, 'destroy'])->middleware('can:delete agra air quality')->name('agra-air-qualities.destroy');
         Route::post('/agra-air-qualities/fetch-for-datatable', [AgraAirQualityController::class, 'fetchForDatatable'])->middleware('can:view agra air quality')->name('agra-air-qualities.fetch-for-datatable');
         Route::put('/agra-air-qualities/approve/{agraAirQuality}', [AgraAirQualityController::class, 'approve'])->middleware('can:approve agra air quality')->name('agra-air-qualities.approve');
         Route::put('/agra-air-qualities/publish/{agraAirQuality}', [AgraAirQualityController::class, 'publish'])->middleware('can:publish agra air quality')->name('agra-air-qualities.publish');
@@ -888,7 +888,7 @@ Route::middleware('referer.check')->group(function () {
         // Agra Air Quality - Annual Average File Routes
         Route::get('/agra-air-quality/annual-average-file', [AgraAirQualityController::class, 'annualAverageFile'])->middleware('can:view agra air quality')->name('agra-air-quality.annual-average-file');
         Route::post('/agra-air-quality/upload-annual-average-file', [AgraAirQualityController::class, 'uploadAnnualAverageFile'])->middleware('can:add agra air quality')->name('agra-air-quality.upload-annual-average-file');
-        Route::delete('/agra-air-quality/delete-annual-average-file', [AgraAirQualityController::class, 'deleteAnnualAverageFile'])->middleware('can:delete agra air quality')->name('agra-air-quality.delete-annual-average-file');
+        Route::post('/agra-air-quality/delete-annual-average-file', [AgraAirQualityController::class, 'deleteAnnualAverageFile'])->middleware('can:delete agra air quality')->name('agra-air-quality.delete-annual-average-file');
 
 
         // ------------------------------------
@@ -935,7 +935,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/comment-reports/{commentReport}', [CommentReportController::class, 'show'])->middleware('can:view comment report')->name('comment-reports.show');
         Route::get('/comment-reports/{commentReport}/edit', [CommentReportController::class, 'edit'])->middleware('can:edit comment report')->name('comment-reports.edit');
         Route::put('/comment-reports/{commentReport}', [CommentReportController::class, 'update'])->middleware('can:edit comment report')->name('comment-reports.update');
-        Route::delete('/comment-reports/{commentReport}', [CommentReportController::class, 'destroy'])->middleware('can:delete comment report')->name('comment-reports.destroy');
+        Route::post('/comment-reports/{commentReport}', [CommentReportController::class, 'destroy'])->middleware('can:delete comment report')->name('comment-reports.destroy');
         Route::post('/comment-reports/fetch-for-datatable', [CommentReportController::class, 'fetchForDatatable'])->middleware('can:view comment report')->name('comment-reports.fetch-for-datatable');
         Route::put('/comment-reports/approve/{commentReport}', [CommentReportController::class, 'approve'])->middleware('can:approve comment report')->name('comment-reports.approve');
         Route::put('/comment-reports/publish/{commentReport}', [CommentReportController::class, 'publish'])->middleware('can:publish comment report')->name('comment-reports.publish');
@@ -945,7 +945,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/direction_state/{directionState}', [DirectionStateController::class, 'show'])->middleware('can:view direction state')->name('direction_state.show');
         Route::get('/direction_state/{directionState}/edit', [DirectionStateController::class, 'edit'])->middleware('can:edit direction state')->name('direction_state.edit');
         Route::put('/direction_state/{directionState}', [DirectionStateController::class, 'update'])->middleware('can:edit direction state')->name('direction_state.update');
-        Route::delete('/direction_state/{directionState}', [DirectionStateController::class, 'destroy'])->middleware('can:delete direction state')->name('direction_state.destroy');
+        Route::post('/direction_state/{directionState}', [DirectionStateController::class, 'destroy'])->middleware('can:delete direction state')->name('direction_state.destroy');
         Route::post('/direction_state/fetch-for-datatable', [DirectionStateController::class, 'fetchForDatatable'])->middleware('can:view direction state')->name('direction_state.fetch-for-datatable');
         Route::put('/direction_state/approve/{directionState}', [DirectionStateController::class, 'approve'])->middleware('can:approve direction state')->name('direction_state.approve');
         Route::put('/direction_state/publish/{directionState}', [DirectionStateController::class, 'publish'])->middleware('can:publish direction state')->name('direction_state.publish');
@@ -959,7 +959,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/direction_issued_to/{directionIssuedTo}', [DirectionIssuedToController::class, 'show'])->middleware('can:view direction issued to')->name('direction_issued_to.show');
         Route::get('/direction_issued_to/{directionIssuedTo}/edit', [DirectionIssuedToController::class, 'edit'])->middleware('can:edit direction issued to')->name('direction_issued_to.edit');
         Route::put('/direction_issued_to/{directionIssuedTo}', [DirectionIssuedToController::class, 'update'])->middleware('can:edit direction issued to')->name('direction_issued_to.update');
-        Route::delete('/direction_issued_to/{directionIssuedTo}', [DirectionIssuedToController::class, 'destroy'])->middleware('can:delete direction issued to')->name('direction_issued_to.destroy');
+        Route::post('/direction_issued_to/{directionIssuedTo}', [DirectionIssuedToController::class, 'destroy'])->middleware('can:delete direction issued to')->name('direction_issued_to.destroy');
         Route::post('/direction_issued_to/fetch-for-datatable', [DirectionIssuedToController::class, 'fetchForDatatable'])->middleware('can:view direction issued to')->name('direction_issued_to.fetch-for-datatable');
         Route::put('/direction_issued_to/approve/{directionIssuedTo}', [DirectionIssuedToController::class, 'approve'])->middleware('can:approve direction issued to')->name('direction_issued_to.approve');
         Route::put('/direction_issued_to/publish/{directionIssuedTo}', [DirectionIssuedToController::class, 'publish'])->middleware('can:publish direction issued to')->name('direction_issued_to.publish');
@@ -973,7 +973,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/direction_subject/{directionSubject}', [DirectionSubjectController::class, 'show'])->middleware('can:view direction subject')->name('direction_subject.show');
         Route::get('/direction_subject/{directionSubject}/edit', [DirectionSubjectController::class, 'edit'])->middleware('can:edit direction subject')->name('direction_subject.edit');
         Route::put('/direction_subject/{directionSubject}', [DirectionSubjectController::class, 'update'])->middleware('can:edit direction subject')->name('direction_subject.update');
-        Route::delete('/direction_subject/{directionSubject}', [DirectionSubjectController::class, 'destroy'])->middleware('can:delete direction subject')->name('direction_subject.destroy');
+        Route::post('/direction_subject/{directionSubject}', [DirectionSubjectController::class, 'destroy'])->middleware('can:delete direction subject')->name('direction_subject.destroy');
         Route::post('/direction_subject/fetch-for-datatable', [DirectionSubjectController::class, 'fetchForDatatable'])->middleware('can:view direction subject')->name('direction_subject.fetch-for-datatable');
         Route::put('/direction_subject/approve/{directionSubject}', [DirectionSubjectController::class, 'approve'])->middleware('can:approve direction subject')->name('direction_subject.approve');
         Route::put('/direction_subject/publish/{directionSubject}', [DirectionSubjectController::class, 'publish'])->middleware('can:publish direction subject')->name('direction_subject.publish');
@@ -987,7 +987,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/direction_act_type/{directionActType}', [DirectionActTypeController::class, 'show'])->middleware('can:view direction act type')->name('direction_act_type.show');
         Route::get('/direction_act_type/{directionActType}/edit', [DirectionActTypeController::class, 'edit'])->middleware('can:edit direction act type')->name('direction_act_type.edit');
         Route::put('/direction_act_type/{directionActType}', [DirectionActTypeController::class, 'update'])->middleware('can:edit direction act type')->name('direction_act_type.update');
-        Route::delete('/direction_act_type/{directionActType}', [DirectionActTypeController::class, 'destroy'])->middleware('can:delete direction act type')->name('direction_act_type.destroy');
+        Route::post('/direction_act_type/{directionActType}', [DirectionActTypeController::class, 'destroy'])->middleware('can:delete direction act type')->name('direction_act_type.destroy');
         Route::post('/direction_act_type/fetch-for-datatable', [DirectionActTypeController::class, 'fetchForDatatable'])->middleware('can:view direction act type')->name('direction_act_type.fetch-for-datatable');
         Route::put('/direction_act_type/approve/{directionActType}', [DirectionActTypeController::class, 'approve'])->middleware('can:approve direction act type')->name('direction_act_type.approve');
         Route::put('/direction_act_type/publish/{directionActType}', [DirectionActTypeController::class, 'publish'])->middleware('can:publish direction act type')->name('direction_act_type.publish');
@@ -1002,7 +1002,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/environmental-regulation/{environmentalRegulation}', [EnvironmentalRegulationController::class, 'show'])->middleware('can:view environmental regulation')->name('environmental-regulation.show');
         Route::get('/environmental-regulation/{environmentalRegulation}/edit', [EnvironmentalRegulationController::class, 'edit'])->middleware('can:edit environmental regulation')->name('environmental-regulation.edit');
         Route::put('/environmental-regulation/{environmentalRegulation}', [EnvironmentalRegulationController::class, 'update'])->middleware('can:edit environmental regulation')->name('environmental-regulation.update');
-        Route::delete('/environmental-regulation/{environmentalRegulation}', [EnvironmentalRegulationController::class, 'destroy'])->middleware('can:delete environmental regulation')->name('environmental-regulation.destroy');
+        Route::post('/environmental-regulation/{environmentalRegulation}', [EnvironmentalRegulationController::class, 'destroy'])->middleware('can:delete environmental regulation')->name('environmental-regulation.destroy');
         Route::post('/environmental-regulation/fetch-for-datatable', [EnvironmentalRegulationController::class, 'fetchForDatatable'])->middleware('can:view environmental regulation')->name('environmental-regulation.fetch-for-datatable');
         Route::put('/environmental-regulation/approve/{environmentalRegulation}', [EnvironmentalRegulationController::class, 'approve'])->middleware('can:approve environmental regulation')->name('environmental-regulation.approve');
         Route::put('/environmental-regulation/publish/{environmentalRegulation}', [EnvironmentalRegulationController::class, 'publish'])->middleware('can:publish environmental regulation')->name('environmental-regulation.publish');
@@ -1015,7 +1015,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/environmental-regulation-details/{environmentalRegulationDetail}', [EnvironmentalRegulationDetailController::class, 'show'])->middleware('can:view environmental regulation detail')->name('environmental-regulation-details.show');
         Route::get('/environmental-regulation-details/{environmentalRegulationDetail}/edit', [EnvironmentalRegulationDetailController::class, 'edit'])->middleware('can:edit environmental regulation detail')->name('environmental-regulation-details.edit');
         Route::put('/environmental-regulation-details/{environmentalRegulationDetail}', [EnvironmentalRegulationDetailController::class, 'update'])->middleware('can:edit environmental regulation detail')->name('environmental-regulation-details.update');
-        Route::delete('/environmental-regulation-details/{environmentalRegulationDetail}', [EnvironmentalRegulationDetailController::class, 'destroy'])->middleware('can:delete environmental regulation detail')->name('environmental-regulation-details.destroy');
+        Route::post('/environmental-regulation-details/{environmentalRegulationDetail}', [EnvironmentalRegulationDetailController::class, 'destroy'])->middleware('can:delete environmental regulation detail')->name('environmental-regulation-details.destroy');
         Route::post('/environmental-regulation-details/fetch-for-datatable', [EnvironmentalRegulationDetailController::class, 'fetchForDatatable'])->middleware('can:view environmental regulation detail')->name('environmental-regulation-details.fetch-for-datatable');
         Route::put('/environmental-regulation-details/approve/{environmentalRegulationDetail}', [EnvironmentalRegulationDetailController::class, 'approve'])->middleware('can:approve environmental regulation detail')->name('environmental-regulation-details.approve');
         Route::put('/environmental-regulation-details/publish/{environmentalRegulationDetail}', [EnvironmentalRegulationDetailController::class, 'publish'])->middleware('can:publish environmental regulation detail')->name('environmental-regulation-details.publish');
@@ -1035,11 +1035,11 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/information-centers/{informationCenter}', [InformationCenterController::class, 'show'])->middleware('can:view information centers')->name('information-centers.show');
         Route::get('/information-centers/{informationCenter}/edit', [InformationCenterController::class, 'edit'])->middleware('can:edit information centers')->name('information-centers.edit');
         Route::put('/information-centers/{informationCenter}', [InformationCenterController::class, 'update'])->middleware('can:edit information centers')->name('information-centers.update');
-        Route::delete('/information-centers/{informationCenter}', [InformationCenterController::class, 'destroy'])->middleware('can:delete information centers')->name('information-centers.destroy');
+        Route::post('/information-centers/{informationCenter}', [InformationCenterController::class, 'destroy'])->middleware('can:delete information centers')->name('information-centers.destroy');
         Route::put('/information-centers/approve/{informationCenter}', [InformationCenterController::class, 'approve'])->middleware('can:approve information centers')->name('information-centers.approve');
         Route::put('/information-centers/publish/{informationCenter}', [InformationCenterController::class, 'publish'])->middleware('can:publish information centers')->name('information-centers.publish');
         Route::post('/information-centers/{informationCenter}/restore', [InformationCenterController::class, 'restore'])->middleware('can:delete information centers')->name('information-centers.restore');
-        Route::delete('/information-centers/{informationCenter}/force-delete', [InformationCenterController::class, 'forceDelete'])->middleware('can:delete information centers')->name('information-centers.force-delete');
+        Route::post('/information-centers/{informationCenter}/force-delete', [InformationCenterController::class, 'forceDelete'])->middleware('can:delete information centers')->name('information-centers.force-delete');
 
         // ------------------------------------
         // Information Center Details
@@ -1051,11 +1051,11 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/information-center-details/{informationCenterDetail}', [InformationCenterDetailController::class, 'show'])->middleware('can:view information center detail')->name('information-center-details.show');
         Route::get('/information-center-details/{informationCenterDetail}/edit', [InformationCenterDetailController::class, 'edit'])->middleware('can:edit information center detail')->name('information-center-details.edit');
         Route::put('/information-center-details/{informationCenterDetail}', [InformationCenterDetailController::class, 'update'])->middleware('can:edit information center detail')->name('information-center-details.update');
-        Route::delete('/information-center-details/{informationCenterDetail}', [InformationCenterDetailController::class, 'destroy'])->middleware('can:delete information center detail')->name('information-center-details.destroy');
+        Route::post('/information-center-details/{informationCenterDetail}', [InformationCenterDetailController::class, 'destroy'])->middleware('can:delete information center detail')->name('information-center-details.destroy');
         Route::put('/information-center-details/approve/{informationCenterDetail}', [InformationCenterDetailController::class, 'approve'])->middleware('can:approve information center detail')->name('information-center-details.approve');
         Route::put('/information-center-details/publish/{informationCenterDetail}', [InformationCenterDetailController::class, 'publish'])->middleware('can:publish information center detail')->name('information-center-details.publish');
         Route::post('/information-center-details/{informationCenterDetail}/restore', [InformationCenterDetailController::class, 'restore'])->middleware('can:delete information center detail')->name('information-center-details.restore');
-        Route::delete('/information-center-details/{informationCenterDetail}/force-delete', [InformationCenterDetailController::class, 'forceDelete'])->middleware('can:delete information center detail')->name('information-center-details.force-delete');
+        Route::post('/information-center-details/{informationCenterDetail}/force-delete', [InformationCenterDetailController::class, 'forceDelete'])->middleware('can:delete information center detail')->name('information-center-details.force-delete');
 
         // ------------------------------------
         // Studies and Reports
@@ -1066,7 +1066,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/studies_reports/{studiesReport}', [StudiesReportController::class, 'show'])->middleware('can:view studies report')->name('studies_reports.show');
         Route::get('/studies_reports/{studiesReport}/edit', [StudiesReportController::class, 'edit'])->middleware('can:edit studies report')->name('studies_reports.edit');
         Route::put('/studies_reports/{studiesReport}', [StudiesReportController::class, 'update'])->middleware('can:edit studies report')->name('studies_reports.update');
-        Route::delete('/studies_reports/{studiesReport}', [StudiesReportController::class, 'destroy'])->middleware('can:delete studies report')->name('studies_reports.destroy');
+        Route::post('/studies_reports/{studiesReport}', [StudiesReportController::class, 'destroy'])->middleware('can:delete studies report')->name('studies_reports.destroy');
         Route::post('/studies_reports/fetch-for-datatable', [StudiesReportController::class, 'fetchForDatatable'])->middleware('can:view studies report')->name('studies_reports.fetch-for-datatable');
         Route::put('/studies_reports/approve/{studiesReport}', [StudiesReportController::class, 'approve'])->middleware('can:approve studies report')->name('studies_reports.approve');
         Route::put('/studies_reports/publish/{studiesReport}', [StudiesReportController::class, 'publish'])->middleware('can:publish studies report')->name('studies_reports.publish');
@@ -1080,7 +1080,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/head_offices/{headOffice}', [HeadOfficeController::class, 'show'])->middleware('can:view head office')->name('head_offices.show');
         Route::get('/head_offices/{headOffice}/edit', [HeadOfficeController::class, 'edit'])->middleware('can:edit head office')->name('head_offices.edit');
         Route::put('/head_offices/{headOffice}', [HeadOfficeController::class, 'update'])->middleware('can:edit head office')->name('head_offices.update');
-        Route::delete('/head_offices/{headOffice}', [HeadOfficeController::class, 'destroy'])->middleware('can:delete head office')->name('head_offices.destroy');
+        Route::post('/head_offices/{headOffice}', [HeadOfficeController::class, 'destroy'])->middleware('can:delete head office')->name('head_offices.destroy');
         Route::post('/head_offices/fetch-for-datatable', [HeadOfficeController::class, 'fetchForDatatable'])->middleware('can:view head office')->name('head_offices.fetch-for-datatable');
         Route::put('/head_offices/approve/{headOffice}', [HeadOfficeController::class, 'approve'])->middleware('can:approve head office')->name('head_offices.approve');
         Route::put('/head_offices/publish/{headOffice}', [HeadOfficeController::class, 'publish'])->middleware('can:publish head office')->name('head_offices.publish');
@@ -1094,7 +1094,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/regional_directorates/{regionalDirectorate}', [RegionalDirectorateController::class, 'show'])->middleware('can:view regional directorate')->name('regional_directorates.show');
         Route::get('/regional_directorates/{regionalDirectorate}/edit', [RegionalDirectorateController::class, 'edit'])->middleware('can:edit regional directorate')->name('regional_directorates.edit');
         Route::put('/regional_directorates/{regionalDirectorate}', [RegionalDirectorateController::class, 'update'])->middleware('can:edit regional directorate')->name('regional_directorates.update');
-        Route::delete('/regional_directorates/{regionalDirectorate}', [RegionalDirectorateController::class, 'destroy'])->middleware('can:delete regional directorate')->name('regional_directorates.destroy');
+        Route::post('/regional_directorates/{regionalDirectorate}', [RegionalDirectorateController::class, 'destroy'])->middleware('can:delete regional directorate')->name('regional_directorates.destroy');
         Route::post('/regional_directorates/fetch-for-datatable', [RegionalDirectorateController::class, 'fetchForDatatable'])->middleware('can:view regional directorate')->name('regional_directorates.fetch-for-datatable');
         Route::put('/regional_directorates/approve/{regionalDirectorate}', [RegionalDirectorateController::class, 'approve'])->middleware('can:approve regional directorate')->name('regional_directorates.approve');
         Route::put('/regional_directorates/publish/{regionalDirectorate}', [RegionalDirectorateController::class, 'publish'])->middleware('can:publish regional directorate')->name('regional_directorates.publish');
@@ -1112,7 +1112,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/directories/{directory}', [DirectoryController::class, 'show'])->middleware('can:view directory')->name('directories.show');
         Route::get('/directories/{directory}/edit', [DirectoryController::class, 'edit'])->middleware('can:edit directory')->name('directories.edit');
         Route::match(['put', 'post'], '/directories/{directory}', [DirectoryController::class, 'update'])->middleware('can:edit directory')->name('directories.update');
-        Route::delete('/directories/{directory}', [DirectoryController::class, 'destroy'])->middleware('can:delete directory')->name('directories.destroy');
+        Route::post('/directories/{directory}', [DirectoryController::class, 'destroy'])->middleware('can:delete directory')->name('directories.destroy');
 
 
 

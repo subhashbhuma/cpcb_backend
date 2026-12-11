@@ -111,7 +111,7 @@
                     if (result.isConfirmed) {
                         $.ajax({
                             url: "{{ route('users.destroy', ':id') }}".replace(':id', userId),
-                            type: "DELETE",
+                            type: "POST",
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },

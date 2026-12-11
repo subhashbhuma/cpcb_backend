@@ -119,7 +119,7 @@
                     if (result.isConfirmed) {
                         $.ajax({
                             url: "{{ route('cpcb-portals.destroy', ':id') }}".replace(':id', roleId),
-                            type: "DELETE",
+                            type: "POST",
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },

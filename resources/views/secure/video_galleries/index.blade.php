@@ -123,7 +123,7 @@
                     if (result.isConfirmed) {
                         $.ajax({
                             url: "{{ route('video-gallery.destroy', ':id') }}".replace(':id', videoId),
-                            type: "DELETE",
+                            type: "POST",
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },

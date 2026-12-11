@@ -38,11 +38,14 @@
                                             class="card-img-top img-thumbnail media-preview-img">
                                     @endif
                                 </a>
+
                                 <div class="card-body py-2 mb-0">
                                     <a href="{{ $media->media_public_url }}" target="_blank" class="cursor-pointer">
                                         <!-- text-truncate -->
                                         <h5 class="card-title ">{{ $media->original_name }}</h5>
                                     </a>
+                                     <!--Title Size -->
+                                     <p class="text-dark mb-0"><strong>Title:</strong> {{ $media->alt_text }}</p>
                                     <!-- Size -->
                                     <p class="text-dark mb-0"><strong>Size:</strong> {{ formatBytes($media->size) }}</p>
                                     <!-- Mime type -->
@@ -97,7 +100,7 @@
                     if (result.isConfirmed) {
                         $.ajax({
                             url: "{{ route('medias.destroy', ':id') }}".replace(':id', id),
-                            type: "DELETE",
+                            type: "POST",
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },

@@ -33,7 +33,7 @@
                                                 <form action="{{ route('employee-menus.destroy', $menu->id) }}" method="POST"
                                                     style="display:inline;">
                                                     @csrf
-                                                    @method('DELETE')
+                                                    @method('POST')
                                                     <button type="submit" onclick="return confirm('Are you sure?')"
                                                         class="btn btn-danger btn-sm">
                                                         <i class="fa fa-trash"></i>

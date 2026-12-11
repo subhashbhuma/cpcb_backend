@@ -260,7 +260,7 @@
                         $.ajax({
                             url: "{{ route('division.destroy', ':id') }}".replace(':id',
                                 id),
-                            type: "DELETE",
+                            type: "POST",
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },
