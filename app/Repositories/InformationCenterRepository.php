@@ -30,7 +30,7 @@ class InformationCenterRepository
     {
         return InformationCenter::where('is_published', 1)
             ->where('is_approved', 1)
-            ->orderBy('created_at','ASC')
+            ->orderBy('updated_at','DESC')
             ->get();
     }
 

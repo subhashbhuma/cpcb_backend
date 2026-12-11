@@ -65,7 +65,7 @@ class AnnouncementService
             'publish_remark' => $announcementDto->publish_remark,
             'created_by' => $announcementDto->created_by,
             'updated_by' => $announcementDto->updated_by,
-            'published_date' => $announcementDto->published_date,
+            'published_date' => normalizeDate($announcementDto->published_date),
         ]);
 
         if (!$result) {
@@ -100,7 +100,7 @@ class AnnouncementService
             'remarks' => null,
             'publish_remark' => null,
             'updated_by' => $announcementDto->updated_by,
-            'published_date' => $announcementDto->published_date,
+            'published_date' => normalizeDate($announcementDto->published_date),
         ];
 
         if ($announcementDto->file_or_link === 'file') {
@@ -155,7 +155,7 @@ class AnnouncementService
             'remarks' => $announcementDto->remarks,
             'publish_remark' => $announcementDto->publish_remark,
             'updated_by' => $announcementDto->updated_by,
-            'published_date' => $announcementDto->published_date,
+            'published_date' => normalizeDate($announcementDto->published_date),
         ];
 
         $result = $this->announcementRepository->update($updateData, $id);

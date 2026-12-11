@@ -110,7 +110,7 @@ class AgraAirQualityController extends Controller
                 $request->title_hi,
                 $request->file('file_name'),
                 $request->file('file_name_hi'),
-                $request->for_date,
+                normalizeDate($request->for_date),
                 0, // is_approved
                 0, // is_published
                 null, // remarks
@@ -175,7 +175,7 @@ class AgraAirQualityController extends Controller
                 $request->title_hi,
                 $request->file('file_name'),
                 $request->file('file_name_hi'),
-                $request->for_date,
+                normalizeDate($request->for_date),
                 0, // Reset is_approved
                 0, // Reset is_published
                 null, // Reset remarks

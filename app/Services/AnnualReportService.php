@@ -53,7 +53,7 @@ class AnnualReportService
         return $this->annualReportRepository->create([
             'title' => $annual_report_dto->title,
             'title_hi' => $annual_report_dto->title_hi,
-            'release_date' => $annual_report_dto->release_date,
+            'release_date' => normalizeDate($annual_report_dto->release_date),
             'file_name' => $annual_report_dto->file_name,
             'file_name_hi' => $annual_report_dto->file_name_hi,
             'is_approved' => $annual_report_dto->is_approved,
@@ -83,7 +83,7 @@ class AnnualReportService
         $data = [
             'title' => $annualReportDto->title,
             'title_hi' => $annualReportDto->title_hi,
-            'release_date' => $annualReportDto->release_date,
+            'release_date' => normalizeDate($annualReportDto->release_date),
             'is_approved' => 0,
             'is_published' => 0,
             'remarks' => null,
