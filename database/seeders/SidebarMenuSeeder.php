@@ -162,6 +162,7 @@ class SidebarMenuSeeder extends Seeder
                     ['title' => 'Complaint Form Subjects', 'group' => 'Complaint Form Subject', 'url' => 'secure/complaint_form_subject'],
                 ]
             ],
+            ['title' => 'Additional Logo Setup', 'icon' => 'ti ti-live-photo', 'group' => 'Additional Logo', 'url' => 'secure/additional-logos', 'order' => 45],
 
             // ─── Logs ─────────────────────────────────────────────────────────
             ['title' => 'Logs', 'is_caption' => true, 'order' => 100],

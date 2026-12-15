@@ -16,10 +16,12 @@ class SiteSetting extends Model
     {
         static::saved(function () {
             \Illuminate\Support\Facades\Cache::forget('site_settings');
+            \Illuminate\Support\Facades\Cache::forget('layout_init_consolidated');
         });
 
         static::deleted(function () {
             \Illuminate\Support\Facades\Cache::forget('site_settings');
+            \Illuminate\Support\Facades\Cache::forget('layout_init_consolidated');
         });
     }
 

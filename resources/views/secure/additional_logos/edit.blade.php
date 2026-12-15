@@ -20,9 +20,9 @@
                             <div class="mb-3">
                                 <label class="form-label">Image File:</label>
                                 <input type="file" name="file_name" class="form-control"
-                                    accept=".jpg,.jpeg,.png,.gif,.webp" />
+                                   accept=".jpg,.jpeg,.png,.gif,.webp,.svg"  />
                                 <p class="text-danger mb-0">
-                                    Allowed types jpg, jpeg, png, gif, webp. Max allowed size 2MB.
+                             Allowed types jpg,jpeg,png,gif,webp,svg. Max allowed size 2MB.
                                 </p>
 
                                 @if ($additionalLogo->file_name)

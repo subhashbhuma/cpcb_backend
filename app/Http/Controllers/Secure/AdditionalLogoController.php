@@ -126,6 +126,9 @@ class AdditionalLogoController extends Controller
     {
         $pageTitle = 'View Additional Logos';
         $additionalLogo = $this->additionalLogoService->findById($id);
+        if (!$additionalLogo) {
+            abort(404);
+        }
         return view('secure.additional_logos.show', compact('additionalLogo', 'pageTitle'));
     }
 
@@ -136,6 +139,9 @@ class AdditionalLogoController extends Controller
     {
         $pageTitle = 'Edit AdditionalLogos';
         $additionalLogo = $this->additionalLogoService->findById($id);
+        if (!$additionalLogo) {
+            abort(404);
+        }
         return view('secure.additional_logos.edit', compact('additionalLogo', 'pageTitle'));
     }
 
@@ -153,7 +159,7 @@ class AdditionalLogoController extends Controller
                 $additionalLogo->is_approved,
                 $additionalLogo->is_published,
                 $additionalLogo->remarks,
-                auth()->user()->id,
+                $additionalLogo->created_by,
                 auth()->user()->id
             );
             $additionalLogo = $this->additionalLogoService->update($additionalLogoDto, $additionalLogo->id);
@@ -269,6 +275,24 @@ class AdditionalLogoController extends Controller
             ], 200);
         } catch (\Exception $e) {
             Log::error('Additional Logo publishing failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong!',
+                'error' => 'An error occurred. Please try again later.'
+            ], 500);
+        }
+    }
+
+    public function fetchAllForPublic()
+    {
+        try {
+            $additionalLogos = $this->additionalLogoService->findForPublic();
+            return response()->json([
+                'success' => true,
+                'data' => $additionalLogos,
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Error fetching additional logos for public: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Something went wrong!',

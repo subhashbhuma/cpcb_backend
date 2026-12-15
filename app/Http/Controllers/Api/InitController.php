@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdditionalLogo;
 use App\Models\Menu;
 use App\Services\SiteSettingService;
 use App\Services\VisitorService;
@@ -57,8 +58,26 @@ class InitController extends Controller
                     ->where('parent_id', null)
                     ->get();
 
+                // 3. Fetch Published Additional Logos ordered by id asc
+                $additionalLogos = AdditionalLogo::where('is_published', 1)
+                    ->orderBy('id', 'asc')
+                    ->get()
+                    ->map(function ($logo) {
+                        return [
+                            'id' => $logo->id,
+                            'title' => $logo->title,
+                            'title_hi' => $logo->title_hi,
+                            'link' => $logo->link,
+                            'file_name' => $logo->file_name,
+                            'file_path' => $logo->file_path,
+                            'file_url' => $logo->file_url,
+                        ];
+                    })
+                    ->values();
+
                 return [
                     'settings' => $settingsData,
+                    'additional_logos' => $additionalLogos,
                     'menus' => [
                         'top_header' => $topHeaderMenus,
                         'header' => $headerMenus,

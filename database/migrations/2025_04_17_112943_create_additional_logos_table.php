@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('link')->nullable();
             $table->string('title')->nullable();
             $table->string('title_hi')->nullable();
-            $table->string('file_name');
+            $table->string('file_name')->nullable();
             $table->tinyInteger('is_approved')->default(0);
             $table->tinyInteger('is_published')->default(0);
             $table->text('remarks')->nullable();

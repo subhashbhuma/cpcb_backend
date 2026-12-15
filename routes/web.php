@@ -548,7 +548,7 @@ Route::middleware('referer.check')->group(function () {
         Route::put('/additional-logos/publish/{additionalLogo}', [AdditionalLogoController::class, 'publish'])->middleware('can:publish additional logo')->name('additional-logos.publish');
 
         // ------------------------------------
-        // Additional Logos
+        // Who is Who
         // ------------------------------------
         Route::get('/who-is-who', [WhoIsWhoController::class, 'index'])->middleware('can:view who is who')->name('who-is-who.index');
         Route::get('/who-is-who/create', [WhoIsWhoController::class, 'create'])->middleware('can:add who is who')->name('who-is-who.create');
@@ -1112,7 +1112,7 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/directories/{directory}', [DirectoryController::class, 'show'])->middleware('can:view directory')->name('directories.show');
         Route::get('/directories/{directory}/edit', [DirectoryController::class, 'edit'])->middleware('can:edit directory')->name('directories.edit');
         Route::match(['put', 'post'], '/directories/{directory}', [DirectoryController::class, 'update'])->middleware('can:edit directory')->name('directories.update');
-        Route::post('/directories/{directory}', [DirectoryController::class, 'destroy'])->middleware('can:delete directory')->name('directories.destroy');
+        Route::post('/directories/delete/{directory}', [DirectoryController::class, 'destroy'])->middleware('can:delete directory')->name('directories.destroy');
 
 
 

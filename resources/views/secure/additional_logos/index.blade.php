@@ -5,7 +5,7 @@
     @php
         $addRoute = route('additional-logos.create');
     @endphp
-    @can('add slider')
+    @can('add additional logo')
         @php
             $button = '<a href="' . $addRoute . '" class="btn btn-primary"><i class="fa fa-plus"></i> Add New</a>';
         @endphp

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
@@ -24,11 +25,29 @@ class AdditionalLogo extends Model
         'updated_by'
     ];
 
-    protected $appends = ['is_approved_desc', 'is_published_desc', 'file_url'];
+    protected $appends = ['is_approved_desc', 'is_published_desc', 'file_url', 'file_path'];
+
+    protected static function booted()
+    {
+        static::saved(function () {
+            Cache::forget('layout_init_consolidated');
+        });
+
+        static::deleted(function () {
+            Cache::forget('layout_init_consolidated');
+        });
+    }
 
     public function getFileUrlAttribute()
     {
         return asset('storage/' . Config::get('file_paths')['ADDITIONAL_LOGO_IMAGE_PATH'] . '/' . $this->file_name);
+    }
+
+    public function getFilePathAttribute()
+    {
+        return $this->file_name
+            ? base64_encode(Config::get('file_paths')['ADDITIONAL_LOGO_IMAGE_PATH'] . '/' . $this->file_name)
+            : null;
     }
 
     public function getIsPublishedDescAttribute()
@@ -59,6 +78,6 @@ class AdditionalLogo extends Model
 
     public static function getPublishedLogos()
     {
-        return self::where('is_published', 1)->get();
+        return self::where('is_published', 1)->orderBy('id', 'asc')->get();
     }
 }

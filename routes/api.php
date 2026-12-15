@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CaptchaController;
 use App\Http\Controllers\CMSFileController;
+use App\Http\Controllers\Secure\AdditionalLogoController;
 use App\Http\Controllers\Secure\JobController;
 use App\Http\Controllers\Secure\JobResultController;
 use App\Http\Controllers\Secure\WhoIsWhoController;
@@ -114,6 +115,8 @@ Route::get('/events/fetch-all', [EventController::class, 'findAllforPublic'])->n
 
 
 Route::get('/slider/fetch-all', [SliderController::class, 'findAllForPublic'])->name('slider.fetch-all-for-public');
+
+Route::get('/additional-logos/fetch-all', [AdditionalLogoController::class, 'fetchAllForPublic'])->name('additional-logos.fetch-all-for-public');
 
 Route::get('/faq/fetch-all/', [FaqController::class, 'fetchAllForPublic'])->name('faq.fetch-all-for-public');
 

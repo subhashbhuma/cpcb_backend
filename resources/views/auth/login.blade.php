@@ -359,9 +359,65 @@
             background: #eef2ff;
             color: #0443a0;
         }
+
+
+        /* Accessibility: contrast, readable text, focus visibility and OTP grouping */
+        .portal-gov-tag { font-size: 0.75rem; color: #263548; }
+        .portal-header-subtitle { font-size: 0.875rem; color: #475569; }
+        .auth-form-label { font-size: 0.875rem; color: #1e293b; }
+        .auth-tab-btn { color: #334155; }
+        .auth-tab-btn .tab-badge { font-size: 0.75rem; color: #334155; }
+        .tab-info-banner { font-size: 0.875rem; }
+        .auth-input-group .input-group-text { color: #475569; }
+        .auth-toggle-pwd-btn { color: #334155; }
+        .sec-badge-item { font-size: 0.8125rem; color: #475569; }
+        .help-guideline-link { font-size: 0.875rem; color: #0056b3; }
+        .validation-error { color: #b42318 !important; font-size: 0.875rem; }
+        .btn-disabled-countdown:disabled { opacity: 1; color: #475569; background-color: #e2e8f0; }
+        .otp-fieldset { min-width: 0; padding: 0; border: 0; margin-inline: 0; }
+        .otp-legend { float: none; width: 100%; }
+        .auth-main :focus-visible { outline: 3px solid #005fcc !important; outline-offset: 3px; }
+        .auth-main button:focus-visible, .auth-main a:focus-visible,
+        .auth-main input:focus-visible { position: relative; z-index: 2; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .auth-main *, .auth-main *::before, .auth-main *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* WAVE follow-up: ensure form labels and helper text remain readable. */
+        .auth-main .auth-form-label,
+        .auth-main label[for="email"],
+        .auth-main label[for="password"],
+        .auth-main label[for="captcha"] {
+            color: #1f2937 !important;
+            font-size: 0.875rem !important;
+            font-weight: 600;
+        }
+
+        .auth-main .portal-header-subtitle,
+        .auth-main .sec-badge-item,
+        .auth-main .help-guideline-link,
+        .auth-main .tab-info-banner,
+        .auth-main .small {
+            font-size: 0.875rem !important;
+        }
+
+        .auth-main .text-secondary,
+        .auth-main .text-muted {
+            color: #475569 !important;
+        }
+
+        .auth-main .text-danger {
+            color: #b42318 !important;
+        }
     </style>
 
-    <div class="auth-main">
+    <main class="auth-main" id="main-content">
         <div class="auth-wrapper v3">
             <div class="auth-form">
 
@@ -387,15 +443,13 @@
                         </div>
 
                         {{-- Role Switcher Tabs: Employee vs Nodal Officer --}}
-                        <div class="auth-tab-nav" role="tablist">
-                            <button type="button" class="auth-tab-btn active" id="tabEmployeeBtn" role="tab"
-                                aria-selected="true" aria-controls="loginForm">
+                        <div class="auth-tab-nav" role="group" aria-label="Choose login type">
+                            <button type="button" class="auth-tab-btn active" id="tabEmployeeBtn" aria-pressed="true">
                                 <i class="fa fa-user"></i>
                                 <span>Employee Login</span>
                             </button>
 
-                            <button type="button" class="auth-tab-btn" id="tabNodalBtn" role="tab" aria-selected="false"
-                                aria-controls="loginForm">
+                            <button type="button" class="auth-tab-btn" id="tabNodalBtn" aria-pressed="false">
                                 <i class="fa fa-user-shield"></i>
                                 <span>Nodal Officer Login</span>
                             </button>
@@ -407,9 +461,7 @@
                             {{-- Hidden login type to preserve role awareness --}}
                             <input type="hidden" name="user_type" id="userTypeInput" value="employee">
 
-                            {{-- Fake fields to prevent intrusive browser autofill --}}
-                            <input type="text" class="auth-hidden-field" tabindex="-1">
-                            <input type="password" class="auth-hidden-field" tabindex="-1">
+                            {{-- No hidden fake form controls: they create inaccessible unlabeled inputs. --}}
 
                             {{-- Email / Employee / Nodal ID Field --}}
                             <div class="form-group mb-3">
@@ -420,7 +472,7 @@
                                 </label>
 
                                 <div class="input-group auth-input-group">
-                                    <span class="input-group-text">
+                                    <span class="input-group-text" aria-hidden="true">
                                         <i class="fa fa-id-card" id="emailFieldIcon"></i>
                                     </span>
                                     <input type="text" name="email" id="email" class="form-control"
@@ -440,14 +492,14 @@
                                 </div>
 
                                 <div class="input-group auth-input-group">
-                                    <span class="input-group-text">
+                                    <span class="input-group-text" aria-hidden="true">
                                         <i class="fa fa-lock"></i>
                                     </span>
                                     <input type="password" name="password" id="password" class="form-control"
                                         placeholder="Enter your password / PAN" autocomplete="new-password"
                                         autocorrect="off" autocapitalize="off" spellcheck="false">
                                     <button class="btn btn-outline-secondary auth-toggle-pwd-btn" type="button"
-                                        id="togglePassword" title="Show / Hide Password">
+                                        id="togglePassword" aria-label="Show password" aria-pressed="false" title="Show or hide password">
                                         <i class="fa fa-eye" id="togglePasswordIcon"></i>
                                     </button>
                                 </div>
@@ -475,10 +527,10 @@
                                     </label>
 
                                     <div class="input-group auth-input-group">
-                                        <span class="input-group-text">
-                                            <i class="fa fa-shield"></i>
+                                        <span class="input-group-text" aria-hidden="true">
+                                            <i class="fa fa-key" aria-hidden="true"></i>
                                         </span>
-                                        <input type="text" class="form-control" maxlength="6" id="captcha" name="captcha"
+                                        <input type="text" class="form-control" maxlength="6" id="captcha" name="captcha" aria-required="true"
                                             placeholder="Enter the 6-character code shown above" autocomplete="off">
                                     </div>
                                 </div>
@@ -515,7 +567,7 @@
                     <div class="card-body p-4 pt-2">
                         <div class="text-center mb-3">
                             <div
-                                class="alert alert-success py-2 px-3 small border-0 text-start d-flex align-items-center gap-2 mb-2">
+                                class="alert alert-success py-2 px-3 small border-0 text-start d-flex align-items-center gap-2 mb-2" role="status" aria-live="polite">
                                 <i class="fa fa-check-circle fa-2x text-success"></i>
                                 <div>
                                     <strong>OTP Sent Successfully</strong><br>
@@ -528,10 +580,10 @@
 
                         <form action="" id="otpForm" autocomplete="off">
                             @csrf
-                            <div class="form-group mb-3 text-center">
-                                <label class="auth-form-label justify-content-center d-block mb-2">
+                            <fieldset class="form-group mb-3 text-center otp-fieldset">
+                                <legend class="auth-form-label justify-content-center d-block mb-2 otp-legend">
                                     Enter 6-Digit OTP Code
-                                </label>
+                                </legend>
 
                                 <div class="otp-input-container d-flex justify-content-center gap-2 mb-2">
                                     <input type="text" class="form-control otp-input text-center" maxlength="1"
@@ -553,8 +605,8 @@
                                         data-index="5" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 6"
                                         autocomplete="off">
                                 </div>
-                                <input type="hidden" name="otp" id="otpValue">
-                            </div>
+                                <input type="hidden" name="otp" id="otpValue" aria-hidden="true">
+                            </fieldset>
 
                             {{-- OTP Expiry Timer --}}
                             <div class="text-center mb-3">
@@ -570,11 +622,11 @@
                                         Continue</span>
                                 </button>
                                 <button type="button" class="btn btn-outline-primary btn-disabled-countdown py-2"
-                                    id="resendOtpBtn">
+                                    id="resendOtpBtn" aria-label="Resend one-time password">
                                     <i class="fa fa-refresh me-1"></i> <span id="resendBtnText">Resend OTP</span>
                                 </button>
                                 <button type="button" class="btn btn-link text-secondary text-decoration-none mt-1"
-                                    id="backToLoginBtn">
+                                    id="backToLoginBtn" aria-label="Return to credentials login">
                                     <i class="fa fa-arrow-left me-1"></i> Back to Credentials Login
                                 </button>
                             </div>
@@ -584,7 +636,7 @@
 
             </div>
         </div>
-    </div>
+    </main>
 
 
 @endsection
@@ -623,6 +675,8 @@
                 const isPassword = passwordInput.attr('type') === 'password';
                 passwordInput.attr('type', isPassword ? 'text' : 'password');
                 icon.toggleClass('fa-eye fa-eye-slash');
+                $('#togglePassword').attr('aria-label', isPassword ? 'Hide password' : 'Show password')
+                    .attr('aria-pressed', isPassword ? 'true' : 'false');
             });
 
             // Open Login Instructions Popup on "View Info" button click
@@ -656,8 +710,8 @@
                 activeTab = 'employee';
                 clearTabInputs();
 
-                $('#tabEmployeeBtn').addClass('active').attr('aria-selected', 'true');
-                $('#tabNodalBtn').removeClass('active').attr('aria-selected', 'false');
+                $('#tabEmployeeBtn').addClass('active').attr('aria-pressed', 'true');
+                $('#tabNodalBtn').removeClass('active').attr('aria-pressed', 'false');
 
                 $('#employeeInfoBanner').slideDown(200);
                 $('#nodalInfoBanner').slideUp(200);
@@ -681,8 +735,8 @@
                 activeTab = 'nodal';
                 clearTabInputs();
 
-                $('#tabNodalBtn').addClass('active').attr('aria-selected', 'true');
-                $('#tabEmployeeBtn').removeClass('active').attr('aria-selected', 'false');
+                $('#tabNodalBtn').addClass('active').attr('aria-pressed', 'true');
+                $('#tabEmployeeBtn').removeClass('active').attr('aria-pressed', 'false');
 
                 $('#employeeInfoBanner').slideUp(200);
                 $('#nodalInfoBanner').slideDown(200);

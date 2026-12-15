@@ -6,6 +6,13 @@ use App\Models\AdditionalLogo;
 
 class AdditionalLogoRepository
 {
+    public function findForPublic()
+    {
+        return AdditionalLogo::where('is_published', 1)
+            ->orderBy('id', 'asc')
+            ->get();
+    }
+
     public function findAll()
     {
         return AdditionalLogo::get();

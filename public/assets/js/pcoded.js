@@ -213,7 +213,7 @@ function menu_click() {
     var vw = window.innerWidth;
     var elem = document.querySelectorAll(".pc-navbar li");
     for (var j = 0; j < elem.length; j++) {
-        elem[j].removeEventListener("click", function () {});
+        elem[j].removeEventListener("click", function () { });
     }
 
     var elem = document.querySelectorAll(
@@ -231,7 +231,7 @@ function menu_click() {
             event.stopPropagation();
             var targetElement = event.currentTarget; // Use currentTarget to always get the LI or anchor
             var submenu = targetElement.children[1];
-            
+
             if (targetElement.classList.contains("pc-trigger")) {
                 targetElement.classList.remove("pc-trigger");
                 slideUp(submenu, 200);
@@ -367,7 +367,7 @@ for (var l = 0, len = elem.length; l < len; l++) {
                 p2.classList.add("pc-trigger");
                 p2.classList.add("active");
                 p1.style.display = "block";
-                
+
                 var p3 = p2.parentNode; // .pc-submenu or .pc-navbar
                 if (p3 && p3.classList.contains("pc-submenu")) {
                     var p4 = p3.parentNode; // .pc-hasmenu
@@ -398,13 +398,13 @@ for (var t = 0; t < tc.length; t++) {
             setTimeout(function () {
                 try {
                     prod_like.parentNode.querySelector(".pc-like").remove();
-                } catch (error) {}
+                } catch (error) { }
             }, 3000);
         } else {
             prod_like = event.target;
             try {
                 prod_like.parentNode.querySelector(".pc-like").remove();
-            } catch (error) {}
+            } catch (error) { }
         }
     });
 }
@@ -562,7 +562,7 @@ function layout_rtl_change(value) {
             .getElementsByTagName("body")[0]
             .setAttribute("data-pc-direction", "ltr");
         document.getElementsByTagName("html")[0].removeAttribute("dir");
-        document.getElementsByTagName("html")[0].removeAttribute("lang");
+        document.getElementsByTagName("html")[0].setAttribute("lang", "en");
         var control = document.querySelector(".theme-direction .btn.active");
         if (control) {
             document

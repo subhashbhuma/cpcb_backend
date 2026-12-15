@@ -20,6 +20,8 @@ return [
 
     // Website Setup children
     'slider'                          => 'slider',
+    'additional logo'                 => 'additional logo',
+    'additional logo setup'           => 'additional logo',
     'announcement'                    => 'announcement',
     'latest cpcb'                     => 'latest cpcb',
     'page'                            => 'page',

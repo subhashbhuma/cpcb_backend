@@ -26,7 +26,7 @@ class UpdateAdditionalLogoRequest extends FormRequest
         return [
             'title' => 'nullable|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
             'title_hi' => 'nullable|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
-            'file_name' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'file_name' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,svg|max:2048',
         ];
     }
 

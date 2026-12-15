@@ -116,6 +116,14 @@ class PermissionSeeder extends Seeder
                 'publish slider',
                 'approve slider'
             ],
+            'Additional Logo' => [
+                'view additional logo',
+                'add additional logo',
+                'edit additional logo',
+                'delete additional logo',
+                'publish additional logo',
+                'approve additional logo'
+            ],
             'Announcements' => [
                 'view announcement',
                 'add announcement',

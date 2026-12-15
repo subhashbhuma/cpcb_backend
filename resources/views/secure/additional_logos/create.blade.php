@@ -17,11 +17,10 @@
 
                         <div class="row">
                             <div class="mb-3">
-                                <label class="form-label">Image File: <span class="text-danger">*</span></label>
-                                <input type="file" name="file_name" class="form-control"
-                                    accept=".jpg,.jpeg,.png,.gif,.webp" />
+                                <label class="form-label">Image File:</label>
+                                <input type="file" name="file_name" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp,.svg" />
                                 <p class="text-danger mb-0">
-                                    Allowed types jpg,jpeg,png,gif,webp. Max allowed size 2MB.
+                                    Allowed types jpg,jpeg,png,gif,webp,svg. Max allowed size 2MB.
                                 </p>
                             </div>
 
@@ -55,12 +54,6 @@
     <script @cspNonce>
         $(document).ready(function () {
             $("#sliderForm").validate({
-                rules: {
-                    file_name: {
-                        required: true,
-                        // extension: "jpg|jpeg|png|gif|webp"
-                    }
-                },
                 submitHandler: function (form) {
                     let formData = new FormData(form);
 

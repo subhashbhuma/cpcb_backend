@@ -17,6 +17,11 @@ class AdditionalLogoService
         $this->additionalLogoRepository = new AdditionalLogoRepository();
     }
 
+    public function findForPublic()
+    {
+        return $this->additionalLogoRepository->findForPublic();
+    }
+
     public function findAll()
     {
         return $this->additionalLogoRepository->findAll();
@@ -64,7 +69,6 @@ class AdditionalLogoService
             'link' => $additionalLogoDto->link,
             'title' => $additionalLogoDto->title,
             'title_hi' => $additionalLogoDto->title_hi,
-            'created_by' => $additionalLogoDto->created_by,
             'updated_by' => $additionalLogoDto->updated_by,
         ];
 
