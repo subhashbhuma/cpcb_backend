@@ -19,12 +19,25 @@ class PublicationService
 
     public function findForPublic($limit = 10)
     {
-        return $this->publicationRepository->findForPublic($limit);
+        return $this->enrichPublicCollection($this->publicationRepository->findForPublic($limit));
     }
 
     public function findByCategoryForPublic($categoryId)
     {
-        return $this->publicationRepository->findByCategoryForPublic($categoryId);
+        return $this->enrichPublicCollection($this->publicationRepository->findByCategoryForPublic($categoryId));
+    }
+
+    private function enrichPublicCollection($items)
+    {
+        return $items->map(function ($item) {
+            $fileEn = $item->file_path_en;
+            $fileHi = $item->file_path_hi ?: $fileEn;
+
+            $item->title = PageFileMetaEnricher::appendFileMeta($item->title, $fileEn);
+            $item->title_hi = PageFileMetaEnricher::appendFileMeta($item->title_hi, $fileHi);
+
+            return $item;
+        });
     }
 
     public function findAll()

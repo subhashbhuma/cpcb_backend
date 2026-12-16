@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\secure;
 
 use App\Http\Controllers\Controller;
+use App\Services\PageFileMetaEnricher;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
@@ -366,11 +367,13 @@ class AqiBulletinController extends Controller
     ) {
         $datePart = str_replace([$filePrefix, '.pdf'], '', $fileName);
         $dateObj = Carbon::createFromFormat($dateFormat, $datePart);
+        $encodedPath = base64_encode($basePath . '/' . $fileName);
+
         return [
-            'title' => $titleEnPrefix . ' ' . $dateObj->format('D jS M Y'),
-            'title_hi' => $titleHiPrefix . ' ' . $dateObj->format('D jS M Y'),
+            'title' => PageFileMetaEnricher::appendFileMeta($titleEnPrefix . ' ' . $dateObj->format('D jS M Y'), $encodedPath),
+            'title_hi' => PageFileMetaEnricher::appendFileMeta($titleHiPrefix . ' ' . $dateObj->format('D jS M Y'), $encodedPath),
             'publish_date' => $dateObj->toDateString(),
-            'file_path' => base64_encode($basePath . '/' . $fileName)
+            'file_path' => $encodedPath
         ];
     }
 }

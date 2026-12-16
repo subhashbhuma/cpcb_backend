@@ -11,6 +11,7 @@ use App\Http\Requests\PublishRequest;
 use App\Models\AgraAirQuality;
 use App\Models\QualityZone;
 use App\Services\AgraAirQualityService;
+use App\Services\PageFileMetaEnricher;
 use App\Traits\FileUploadTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -450,8 +451,8 @@ class AgraAirQualityController extends Controller
                     'zone_id' => $zone->id,
                     'zone_title' => $zone->title,
                     'zone_title_hi' => $zone->title_hi,
-                    'title' => $record ? $record->title : null,
-                    'title_hi' => $record ? $record->title_hi : null,
+                    'title' => $record ? PageFileMetaEnricher::appendFileMeta($record->title, $record->file_path_en) : null,
+                    'title_hi' => $record ? PageFileMetaEnricher::appendFileMeta($record->title_hi, $record->file_path_hi ?: $record->file_path_en) : null,
                     'file_path_en' => $record ? $record->file_path_en : null,
                     'file_path_hi' => $record ? $record->file_path_hi : null,
                     'display_text' => $record ? $displayDate : Carbon::parse($dateStr)->format('d.m.Y'),
@@ -507,8 +508,8 @@ class AgraAirQualityController extends Controller
             return response()->json([
                 'status' => true,
                 'data' => [
-                    'title' => $record->title,
-                    'title_hi' => $record->title_hi,
+                    'title' => PageFileMetaEnricher::appendFileMeta($record->title, $record->file_path_en),
+                    'title_hi' => PageFileMetaEnricher::appendFileMeta($record->title_hi, $record->file_path_hi ?: $record->file_path_en),
                     'file_path_en' => $record->file_path_en,
                     'file_path_hi' => $record->file_path_hi,
                     'for_date' => Carbon::parse($record->for_date)->format('d-m-Y'),

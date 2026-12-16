@@ -6,16 +6,18 @@
     <div class="mky-captcha-image-wrapper">
         <img src="{{ $image }}" alt="CAPTCHA" class="mky-captcha-image" id="mky-captcha-img-{{ $id ?? 'default' }}">
         <button type="button" class="mky-captcha-refresh" data-captcha-id="{{ $id ?? 'default' }}"
+            aria-label="Refresh CAPTCHA"
             title="Refresh CAPTCHA">
-            ↻
+            <span aria-hidden="true">↻</span>
         </button>
     </div>
 
     @if($audioEnabled ?? config('mky-captcha.audio_enabled', true))
         <div class="mky-captcha-audio-wrapper">
             <button type="button" class="mky-captcha-audio-btn" data-captcha-id="{{ $id ?? 'default' }}"
+                aria-label="Play Audio CAPTCHA"
                 title="Play Audio CAPTCHA">
-                🔊
+                <span aria-hidden="true">🔊</span>
             </button>
         </div>
     @endif

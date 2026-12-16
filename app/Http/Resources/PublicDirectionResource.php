@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\PageFileMetaEnricher;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,15 +15,18 @@ class PublicDirectionResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $fileEn = $this->file_path_en;
+        $fileHi = $this->file_path_hi ?: $fileEn;
+
         return [
 
             'sl_no' => $this->sl_no ?? 0,
 
             'id' => $this->id,
 
-            'title' => $this->title,
+            'title' => PageFileMetaEnricher::appendFileMeta($this->title, $fileEn),
 
-            'title_hi' => $this->title_hi,
+            'title_hi' => PageFileMetaEnricher::appendFileMeta($this->title_hi, $fileHi),
 
             'publish_date' => $this->publish_date,
 

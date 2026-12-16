@@ -12,10 +12,12 @@ class PageService
 {
     use FileUploadTrait;
     private $pageRepository;
+    private PageFileMetaEnricher $fileMetaEnricher;
 
-    public function __construct()
+    public function __construct(?PageFileMetaEnricher $fileMetaEnricher = null)
     {
         $this->pageRepository = new PageRepository();
+        $this->fileMetaEnricher = $fileMetaEnricher ?? new PageFileMetaEnricher();
     }
 
     public function findAll()
@@ -25,7 +27,8 @@ class PageService
 
     public function findByMenuUrlForPublic($menuUrl)
     {
-        return $this->pageRepository->findByMenuUrlForPublic($menuUrl);
+        $pages = $this->pageRepository->findByMenuUrlForPublic($menuUrl);
+        return $this->fileMetaEnricher->enrichPages($pages);
     }
 
     public function findById($id)
@@ -146,6 +149,7 @@ class PageService
     }
     public function findByUrlForPublic($url)
     {
-        return $this->pageRepository->findByUrlForPublic($url);
+        $pages = $this->pageRepository->findByUrlForPublic($url);
+        return $this->fileMetaEnricher->enrichPages($pages);
     }
 }

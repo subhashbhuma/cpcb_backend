@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\PageFileMetaEnricher;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,9 +15,12 @@ class PublicTenderResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $fileEn = $this->file_path_en;
+        $fileHi = $this->file_path_hi ?: $fileEn;
+
         return [
-            'title'        => $this->title,
-            'title_hi'     => $this->title_hi,
+            'title'        => PageFileMetaEnricher::appendFileMeta($this->title, $fileEn),
+            'title_hi'     => PageFileMetaEnricher::appendFileMeta($this->title_hi, $fileHi),
             'division'=>$this->division?->title,
             'division_hi'=>$this->division?->title_hi,
             'publish_date' => $this->publish_date,

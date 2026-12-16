@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\PageFileMetaEnricher;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Config;
@@ -13,14 +14,17 @@ class PublicJobResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $advUrl = $this->generateFileUrl('JOB_ADVERTIESMENT_FILE_EN_PATH', $this->advertisement_file_name);
+        $advUrlHi = $this->generateFileUrl('JOB_ADVERTIESMENT_FILE_HI_PATH', $this->advertisement_file_hi_name);
+
         return [
             'id'                   => $this->id,
-            'title'                => $this->title,
-            'title_hi'             => $this->title_hi,
+            'title'                => PageFileMetaEnricher::appendFileMeta($this->title, $advUrl),
+            'title_hi'             => PageFileMetaEnricher::appendFileMeta($this->title_hi, $advUrlHi ?: $advUrl),
             'start_date' => $this->start_date ? \Carbon\Carbon::parse($this->start_date)->format('d-m-Y') : 'NA',
             'end_date'   => $this->end_date ? \Carbon\Carbon::parse($this->end_date)->format('d-m-Y') : 'NA',
-            'adv_url'      => $this->generateFileUrl('JOB_ADVERTIESMENT_FILE_EN_PATH', $this->advertisement_file_name),
-            'adv_url_hi'   => $this->generateFileUrl('JOB_ADVERTIESMENT_FILE_HI_PATH', $this->advertisement_file_hi_name),
+            'adv_url'      => $advUrl,
+            'adv_url_hi'   => $advUrlHi,
             'direct_application'   => $this->direct_application,
             'direct_url'           => $this->direct_application == 'online' ? $this->direct_application_url : $this->generateFileUrl('DIRECT_APPLICATION_FILE_EN_PATH', $this->direct_application_form_name),
             'direct_url_hi'        => $this->direct_application == 'online' ? null : $this->generateFileUrl('DIRECT_APPLICATION_FILE_HI_PATH', $this->direct_application_form_hi_name),

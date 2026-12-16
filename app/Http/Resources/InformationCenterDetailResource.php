@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\PageFileMetaEnricher;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -9,13 +10,16 @@ class InformationCenterDetailResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $fileEn = $this->file_path;
+        $fileHi = $this->file_path_hi ?: $fileEn;
+
         return [
             'id' => $this->id,
             'information_center_id' => $this->information_center_id,
             'type' => $this->type,
             'url' => $this->url,
-            'title' => $this->title,
-            'title_hi' => $this->title_hi,
+            'title' => PageFileMetaEnricher::appendFileMeta($this->title, $fileEn),
+            'title_hi' => PageFileMetaEnricher::appendFileMeta($this->title_hi, $fileHi),
             'content' => $this->content,
             'content_hi' => $this->content_hi,
             'file_name' => $this->file_name,

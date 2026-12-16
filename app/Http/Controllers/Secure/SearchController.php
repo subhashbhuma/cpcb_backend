@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Secure;
 
 use App\Http\Controllers\Controller;
+use App\Services\PageFileMetaEnricher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -494,15 +495,25 @@ class SearchController extends Controller
                 $descriptionHi = Str::limit(strip_tags($item->{$descHiCol} ?? ''), 200);
             }
 
+            $fileEn = $item->file_url_en ?? $item->file_path_en ?? null;
+            $fileHi = $item->file_url_hi ?? $item->file_path_hi ?? $fileEn;
+
+            $enrichedTitle = $type !== 'page'
+                ? PageFileMetaEnricher::appendFileMeta($title, $fileEn)
+                : $title;
+            $enrichedTitleHi = $type !== 'page'
+                ? PageFileMetaEnricher::appendFileMeta($titleHi, $fileHi)
+                : $titleHi;
+
             $baseResult = [
                 'type'            => $type,
                 'type_label'      => $label,
                 'id'              => $item->id,
-                'title'           => $title,
-                'title_hi'        => $titleHi,
+                'title'           => $enrichedTitle,
+                'title_hi'        => $enrichedTitleHi,
                 'description'     => $description,
                 'description_hi'  => $descriptionHi,
-                'file_path_en'    => $item->file_url_en ?? $item->file_path_en ?? null,
+                'file_path_en'    => $fileEn,
                 'file_path_hi'    => $item->file_url_hi ?? $item->file_path_hi ?? null,
                 'publish_date'    => $item->publish_date ?? $item->created_at,
                 'url'             => $url,
