@@ -44,41 +44,81 @@ class CMSFileController extends Controller
         // Standardize slashes for the current OS (converts / to \ on Windows)
         $filePath = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $fullPath);
 
-        // IDOR/Path Traversal Protection: Ensure resolved path stays within storage directory
+        // IDOR/Path Traversal Protection: Ensure resolved path stays strictly inside storage directory and is a regular file
         $realPath = realpath($filePath);
         $storageRoot = realpath(public_path('storage'));
-        if (!$realPath || !$storageRoot || !str_starts_with($realPath, $storageRoot)) {
+        $rootPrefix = $storageRoot ? rtrim($storageRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR : null;
+        if (!$realPath || !$rootPrefix || !str_starts_with($realPath, $rootPrefix)) {
             return response()->json(['error' => 'Access denied'], 403);
         }
         $filePath = $realPath;
 
-        if (!file_exists($filePath)) {
+        if (!is_file($filePath)) {
             return response()->json(['error' => 'File not found'], 404);
         }
 
-        // 1. Force clear any previous output buffers to avoid file corruption
-        if (ob_get_level()) ob_end_clean();
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        if (in_array($extension, ['php', 'phtml', 'phar', 'sh', 'exe', 'bat', 'cmd', 'env'], true)) {
+            return response()->json(['error' => 'Access denied'], 403);
+        }
+
+        // 1. Force clear any non-empty output buffers to avoid memory bloat or file corruption on large streams
+        while (ob_get_level() > 0 && ob_get_length() > 0) {
+            ob_end_clean();
+        }
 
         // 2. Robust MIME type detection
         $mimeType = $this->getSafeMimeType($filePath);
+        $resolvedMime = ($mimeType === 'application/pdf' || ($mimeType === 'application/octet-stream' && $extension === 'pdf'))
+            ? 'application/pdf'
+            : $mimeType;
         $fileName = basename($filePath);
+        $disposition = ResponseHeaderBag::DISPOSITION_INLINE;
+        $fileSizeBytes = (string) (filesize($filePath) ?: 0);
+        $fileMeta = getFileMeta($filePath);
+        $formattedSize = (string) ($fileMeta['formatted_size'] ?? '0 Bytes');
+        $upperExt = strtoupper($extension);
+        $exposedHeaders = 'Content-Length, Content-Disposition, Content-Type, Accept-Ranges, Content-Range, X-File-Size, X-File-Formatted-Size, X-File-Extension';
 
-        // 3. BinaryFileResponse is essential for large files
+        // 3. Optional Nginx X-Accel-Redirect offload for high-throughput static file & range streaming
+        $accelPrefix = trim((string) env('NGINX_ACCEL_REDIRECT_PREFIX', ''));
+        if ($accelPrefix !== '') {
+            $storageRelative = ltrim(str_replace('\\', '/', substr($filePath, strlen($storageRoot))), '/');
+            $encodedAccelPath = implode('/', array_map('rawurlencode', explode('/', $storageRelative)));
+            $accelResponse = response('', 200, [
+                'X-Accel-Redirect' => rtrim($accelPrefix, '/') . '/' . $encodedAccelPath,
+                'Content-Type' => $resolvedMime,
+                'Content-Disposition' => $disposition . '; filename="' . str_replace(['"', "\r", "\n"], '', $fileName) . '"',
+                'X-Content-Type-Options' => 'nosniff',
+                'Accept-Ranges' => 'bytes',
+                'Cache-Control' => 'public, max-age=300, must-revalidate',
+                'X-File-Size' => $fileSizeBytes,
+                'X-File-Formatted-Size' => $formattedSize,
+                'X-File-Extension' => $upperExt,
+                'Access-Control-Expose-Headers' => $exposedHeaders,
+            ]);
+            $accelResponse->headers->remove('X-Frame-Options');
+
+            return $accelResponse;
+        }
+
+        // 4. BinaryFileResponse supports HTTP Byte-Range (206 Partial Content) & ETag caching natively
         $response = new BinaryFileResponse($filePath);
+        $response->setAutoEtag();
+        $response->setAutoLastModified();
+        $response->setPublic();
+        $response->setMaxAge(300);
+        $response->headers->addCacheControlDirective('must-revalidate', true);
 
-        // 4. Set Headers
-        if($mimeType == 'application/pdf' || $mimeType == "application/octet-stream"){
-            $response->headers->set('Content-Type', 'application/pdf');
-        }else{
-            $response->headers->set('Content-Type', $mimeType);
-        }  
+        $response->headers->set('Content-Type', $resolvedMime);
+        $response->headers->set('Accept-Ranges', 'bytes');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('Access-Control-Allow-Origin', '*');
+        $response->headers->set('X-File-Size', $fileSizeBytes);
+        $response->headers->set('X-File-Formatted-Size', $formattedSize);
+        $response->headers->set('X-File-Extension', $upperExt);
+        $response->headers->set('Access-Control-Expose-Headers', $exposedHeaders);
         $response->headers->remove('X-Frame-Options');
-        $response->setContentDisposition(
-            ResponseHeaderBag::DISPOSITION_INLINE,
-            $fileName
-        );
+        $response->setContentDisposition($disposition, $fileName);
 
         return $response;
     }

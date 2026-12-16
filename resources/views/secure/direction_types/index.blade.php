@@ -131,8 +131,8 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
-                            url: "{{ url('secure/direction-types') }}/" + id,
-                            type: "DELETE",
+                            url: "{{ route('direction-types.destroy', ':id') }}".replace(':id', id),
+                            type: "POST",
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },

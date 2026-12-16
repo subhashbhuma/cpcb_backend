@@ -38,10 +38,19 @@ class SecurityHeaders
         | Prevent Clickjacking
         |--------------------------------------------------------------------------
         */
-        $response->headers->set(
-            'X-Frame-Options',
-            'SAMEORIGIN'
-        );
+        if ($request->is('api/public-files')) {
+            $response->headers->remove('X-Frame-Options');
+            $frameAncestors = $this->getAllowedFrameAncestors();
+            $response->headers->set(
+                'Content-Security-Policy',
+                'frame-ancestors ' . implode(' ', $frameAncestors)
+            );
+        } else {
+            $response->headers->set(
+                'X-Frame-Options',
+                'SAMEORIGIN'
+            );
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -129,5 +138,39 @@ class SecurityHeaders
         $response->headers->remove('X-AspNetMvc-Version');
 
         return $response;
+    }
+
+    /**
+     * Build a strict list of trusted frame-ancestors from CORS config (never wildcard).
+     *
+     * @return array<int, string>
+     */
+    private function getAllowedFrameAncestors(): array
+    {
+        $ancestors = ["'self'"];
+        $candidates = array_merge(
+            (array) config('cors.allowed_origins', []),
+            [env('FRONT_END_URL'), env('NEXT_PUBLIC_SITE_URL')]
+        );
+
+        foreach ($candidates as $origin) {
+            if (!is_string($origin) || trim($origin) === '') {
+                continue;
+            }
+            $parts = parse_url(trim($origin));
+            if (!$parts || empty($parts['scheme']) || empty($parts['host'])) {
+                continue;
+            }
+            $scheme = strtolower($parts['scheme']);
+            if (!in_array($scheme, ['http', 'https'], true)) {
+                continue;
+            }
+            $normalized = $scheme . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+            if (!in_array($normalized, $ancestors, true)) {
+                $ancestors[] = $normalized;
+            }
+        }
+
+        return $ancestors;
     }
 }

@@ -439,6 +439,7 @@ class AgraAirQualityController extends Controller
             return $dateRecords->groupBy('quality_zone_id');
         });
 
+        $enricher = app(PageFileMetaEnricher::class);
         $report = [];
         foreach ($datesWithData as $dateStr) {
             $displayDate = Carbon::parse($dateStr)->format('d-m-Y');
@@ -451,10 +452,12 @@ class AgraAirQualityController extends Controller
                     'zone_id' => $zone->id,
                     'zone_title' => $zone->title,
                     'zone_title_hi' => $zone->title_hi,
-                    'title' => $record ? PageFileMetaEnricher::appendFileMeta($record->title, $record->file_path_en) : null,
-                    'title_hi' => $record ? PageFileMetaEnricher::appendFileMeta($record->title_hi, $record->file_path_hi ?: $record->file_path_en) : null,
+                    'title' => $record ? $enricher->enrichTitle($record->title, $record->file_path_en) : null,
+                    'title_hi' => $record ? $enricher->enrichTitle($record->title_hi, $record->file_path_hi ?: $record->file_path_en) : null,
                     'file_path_en' => $record ? $record->file_path_en : null,
                     'file_path_hi' => $record ? $record->file_path_hi : null,
+                    'file_meta_en' => $record && $record->file_path_en ? $enricher->formatBadgeForIdentifier($record->file_path_en) : null,
+                    'file_meta_hi' => $record && $record->file_path_hi ? $enricher->formatBadgeForIdentifier($record->file_path_hi) : null,
                     'display_text' => $record ? $displayDate : Carbon::parse($dateStr)->format('d.m.Y'),
                 ];
             }

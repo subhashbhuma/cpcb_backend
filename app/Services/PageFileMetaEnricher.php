@@ -223,13 +223,16 @@ class PageFileMetaEnricher
 
         $resolved = null;
 
-        // 1. Check base64-encoded path/URL (standard format across CPCB models' file_path_en/hi)
-        if (!str_contains($raw, '/') && !str_contains($raw, '\\') && !str_contains($raw, '.')) {
-            $decoded = base64_decode(str_replace(' ', '+', $raw), true);
+        // 1. Check base64-encoded path/URL (standard format across CPCB models' file_path_en/hi; note base64 may contain '/')
+        if (!str_contains($raw, '.') && !str_contains($raw, '\\') && preg_match('/^[A-Za-z0-9+\/_-]+={0,2}$/', $raw)) {
+            $decoded = base64_decode(str_replace([' ', '-', '_'], ['+', '+', '/'], $raw), true);
             if ($decoded !== false && $decoded !== '' && !preg_match('/[^\x20-\x7E]/', $decoded)) {
-                $resolved = preg_match('/^https?:\/\//i', $decoded)
+                $candidate = preg_match('/^https?:\/\//i', $decoded)
                     ? $this->resolveUrlBadge($decoded)
                     : $this->formatBadgeForRelativePath($decoded);
+                if ($candidate !== null) {
+                    $resolved = $candidate;
+                }
             }
         }
 

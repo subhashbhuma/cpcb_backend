@@ -86,9 +86,13 @@ class AppServiceProvider extends ServiceProvider
             return null;
         });
 
-        View::share('siteSettings', Cache::rememberForever('site_settings', function () {
-            return SiteSetting::first();
-        }));
+        try {
+            View::share('siteSettings', Cache::rememberForever('site_settings', function () {
+                return SiteSetting::first();
+            }));
+        } catch (\Throwable $e) {
+            View::share('siteSettings', null);
+        }
 
 
         // Dynamic Sidebar Menus View Composer

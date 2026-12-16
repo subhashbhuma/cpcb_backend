@@ -33,6 +33,7 @@ class CacheResponse
         // List of endpoints to completely exclude from cache
         $excludePaths = [
             'captcha',
+            'public-files',
             'visitor/add',
             'visitor/stats',
             'search/suggestions',

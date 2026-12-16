@@ -98,7 +98,8 @@
                     //     maxlength: 255
                     // },
                     for_date: {
-                        required: true
+                        required: true,
+                        dmyDate: true
                     }
                 },
                 submitHandler: function(form) {

@@ -238,6 +238,25 @@
         </script>
     <script @cspNonce src="{{ asset('assets/js/custom-scripts.js') }}"></script>
     <script @cspNonce>
+        if (window.jQuery && $.validator) {
+            $.validator.addMethod('dmyDate', function (value, element) {
+                if (this.optional(element)) {
+                    return true;
+                }
+                const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
+                if (!match) {
+                    return false;
+                }
+                const day = parseInt(match[1], 10);
+                const month = parseInt(match[2], 10);
+                const year = parseInt(match[3], 10);
+                const parsedDate = new Date(year, month - 1, day);
+                return parsedDate.getFullYear() === year &&
+                    parsedDate.getMonth() === month - 1 &&
+                    parsedDate.getDate() === day;
+            }, 'Please enter a valid date in DD-MM-YYYY format.');
+        }
+
         function datePickerInit(inputName) {
             const element = document.querySelector(`[name="${inputName}"]`);
 
@@ -250,6 +269,12 @@
                     todayButton: true,
                     clearButton: true,
                     todayButtonMode: 1
+                });
+
+                element.addEventListener('changeDate', function () {
+                    if (window.jQuery && $(element).closest('form').data('validator')) {
+                        $(element).valid();
+                    }
                 });
             }
         }

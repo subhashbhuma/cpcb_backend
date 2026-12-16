@@ -151,11 +151,18 @@ class PageFileMetaEnricherTest extends TestCase
         $enricher = new PageFileMetaEnricher($this->tempStorage);
 
         $encodedPdf = base64_encode('medias/sample.pdf');
+        // '?' at byte index 47 (3k+2) produces '/' in standard base64 output
+        $encodedWithSlash = base64_encode('https://example.com/storage/medias/sample12.pdf?v=1');
+        $this->assertStringContainsString('/', $encodedWithSlash);
         $encodedMissing = base64_encode('tenders/en/external_or_missing.pdf');
 
         $this->assertSame(
             'Tender Notice (Type: PDF, Size: 2.00 KB)',
             $enricher->enrichTitle('Tender Notice', $encodedPdf)
+        );
+        $this->assertSame(
+            'Slash Base64 (Type: PDF)',
+            $enricher->enrichTitle('Slash Base64', $encodedWithSlash)
         );
         $this->assertSame(
             'Missing Tender (Type: PDF)',

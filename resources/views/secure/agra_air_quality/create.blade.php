@@ -97,7 +97,7 @@
                     },
                     for_date: {
                         required: true,
-                        date: true
+                        dmyDate: true
                     }
                 },
                 submitHandler: function (form) {
