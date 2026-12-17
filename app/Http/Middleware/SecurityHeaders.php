@@ -38,7 +38,7 @@ class SecurityHeaders
         | Prevent Clickjacking
         |--------------------------------------------------------------------------
         */
-        if ($request->is('api/public-files')) {
+        if ($request->is('api/public-files', '*/api/public-files')) {
             $response->headers->remove('X-Frame-Options');
             $frameAncestors = $this->getAllowedFrameAncestors();
             $response->headers->set(
@@ -126,7 +126,7 @@ class SecurityHeaders
 
         $response->headers->set(
             'Cross-Origin-Resource-Policy',
-            $request->is('api/public-files') ? 'cross-origin' : 'same-origin'
+            $request->is('api/public-files', '*/api/public-files') ? 'cross-origin' : 'same-origin'
         );
 
         /*

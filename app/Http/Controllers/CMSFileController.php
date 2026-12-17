@@ -62,9 +62,19 @@ class CMSFileController extends Controller
             return response()->json(['error' => 'Access denied'], 403);
         }
 
-        // 1. Force clear any non-empty output buffers to avoid memory bloat or file corruption on large streams
-        while (ob_get_level() > 0 && ob_get_length() > 0) {
-            ob_end_clean();
+        // 1. Disable script timeout, output compression, and stray output buffers for large file streaming
+        @set_time_limit(0);
+        if (function_exists('ini_set')) {
+            @ini_set('zlib.output_compression', 'Off');
+        }
+        if (!app()->runningUnitTests()) {
+            while (ob_get_level() > 0) {
+                @ob_end_clean();
+            }
+        } else {
+            while (ob_get_level() > 0 && ob_get_length() > 0) {
+                ob_end_clean();
+            }
         }
 
         // 2. Robust MIME type detection
@@ -102,9 +112,10 @@ class CMSFileController extends Controller
             return $accelResponse;
         }
 
-        // 4. BinaryFileResponse supports HTTP Byte-Range (206 Partial Content) & ETag caching natively
+        // 4. BinaryFileResponse supports HTTP Byte-Range (206 Partial Content) & lightweight ETag caching natively
         $response = new BinaryFileResponse($filePath);
-        $response->setAutoEtag();
+        $mtime = @filemtime($filePath) ?: 0;
+        $response->setEtag(md5($fileSizeBytes . '_' . $mtime));
         $response->setAutoLastModified();
         $response->setPublic();
         $response->setMaxAge(300);
@@ -112,6 +123,7 @@ class CMSFileController extends Controller
 
         $response->headers->set('Content-Type', $resolvedMime);
         $response->headers->set('Accept-Ranges', 'bytes');
+        $response->headers->set('X-Accel-Buffering', 'no');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-File-Size', $fileSizeBytes);
         $response->headers->set('X-File-Formatted-Size', $formattedSize);

@@ -1104,6 +1104,9 @@ Route::middleware('referer.check')->group(function () {
         // Directories Setup Routes
         // ------------------------------------
         Route::post('/directories/fetch-for-datatable', [DirectoryController::class, 'fetchForDatatable'])->middleware('can:view directory')->name('directories.fetch-for-datatable');
+        Route::get('/directories/export/excel', [DirectoryController::class, 'export'])->middleware('can:view directory')->name('directories.export');
+        Route::get('/directories/import/format', [DirectoryController::class, 'downloadFormat'])->middleware('can:add directory')->name('directories.import.format');
+        Route::post('/directories/import/excel', [DirectoryController::class, 'import'])->middleware('can:add directory')->name('directories.import');
         Route::put('/directories/approve/{directory}', [DirectoryController::class, 'approve'])->middleware('can:approve directory')->name('directories.approve');
         Route::put('/directories/publish/{directory}', [DirectoryController::class, 'publish'])->middleware('can:publish directory')->name('directories.publish');
         Route::get('/directories', [DirectoryController::class, 'index'])->middleware('can:view directory')->name('directories.index');

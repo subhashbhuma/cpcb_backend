@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Secure;
 
 use App\DTO\DirectoryDto;
+use App\Exports\DirectoriesExport;
+use App\Exports\DirectoriesFormatExport;
 use App\Http\Controllers\Controller;
+use App\Imports\DirectoriesImport;
 use App\Http\Requests\StoreDirectoryRequest;
 use App\Http\Requests\UpdateDirectoryRequest;
 use App\Http\Requests\ApproveRequest;
@@ -19,6 +22,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
+use Maatwebsite\Excel\Facades\Excel;
 use Yajra\DataTables\Facades\DataTables;
 use App\Http\Resources\PublicDirectoryResource;
 
@@ -442,6 +447,73 @@ class DirectoryController extends Controller
                 'status' => false,
                 'message' => 'Unable to fetch directory data',
                 'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Export all directory entries to Excel.
+     */
+    public function export()
+    {
+        try {
+            $fileName = 'directories_' . date('Y-m-d_His') . '.xlsx';
+            return Excel::download(new DirectoriesExport(), $fileName);
+        } catch (\Exception $e) {
+            Log::error('Directory export failed: ' . $e->getMessage());
+            return back()->with('error', 'Failed to export directory records.');
+        }
+    }
+
+    /**
+     * Download blank Excel format template for directory import.
+     */
+    public function downloadFormat()
+    {
+        try {
+            return Excel::download(new DirectoriesFormatExport(), 'directories_import_template.xlsx');
+        } catch (\Exception $e) {
+            Log::error('Directory format download failed: ' . $e->getMessage());
+            return back()->with('error', 'Failed to download directory import template.');
+        }
+    }
+
+    /**
+     * Import directory records from Excel (upsert by id).
+     */
+    public function import(Request $request)
+    {
+        $request->validate([
+            'import_file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        try {
+            $import = new DirectoriesImport();
+            Excel::import($import, $request->file('import_file'));
+
+            $insertedCount = $import->getInsertedCount();
+            $updatedCount = $import->getUpdatedCount();
+            $skippedCount = $import->getSkippedCount();
+            $errors = $import->getErrors();
+
+            return response()->json([
+                'success' => true,
+                'message' => "Import completed! {$insertedCount} record(s) added, {$updatedCount} record(s) updated, {$skippedCount} row(s) skipped.",
+                'inserted_count' => $insertedCount,
+                'updated_count' => $updatedCount,
+                'skipped_count' => $skippedCount,
+                'errors' => array_slice($errors, 0, 10),
+            ]);
+        } catch (InvalidArgumentException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Directory import failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error during import: ' . $e->getMessage(),
             ], 500);
         }
     }
