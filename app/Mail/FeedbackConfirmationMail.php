@@ -32,6 +32,9 @@ class FeedbackConfirmationMail extends Mailable
     {
         return new Content(
             view: 'emails.feedback_confirmation',
+            with:[
+                'result' => $this->feedback
+            ]
         );
     }
 

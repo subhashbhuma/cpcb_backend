@@ -127,7 +127,7 @@ return [
 
     'query_form' => [
         'to' => env('MAIL_QUERY_FORM', 'websitequery.cpcb@nic.in'),
-        'subject' => env('MAIL_QUERY_FORM_SUBJECT', 'CPCB Website Query Form'),
+        'subject' => env('MAIL_QUERY_FORM_SUBJECT', 'CPCB Website Feedback/Suggestion Submission'),
     ],
     'complaint_form' => [
         'to' => env('MAIL_COMPLAINT_TO', 'aircomplaints.cpcb@gov.in'),

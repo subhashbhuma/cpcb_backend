@@ -53,21 +53,6 @@
             padding: 40px 32px;
             text-align: center;
         }
-        .icon-box {
-            width: 56px;
-            height: 56px;
-            background-color: #e6f4ea;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 24px;
-        }
-        .icon {
-            font-size: 24px;
-            color: #0f8546;
-            line-height: 56px;
-        }
         h2 {
             margin: 0 0 12px 0;
             font-size: 22px;
@@ -130,9 +115,6 @@
             <p class="gov">Government of India</p>
         </div>
         <div class="card-body">
-            <div class="icon-box">
-                <span class="icon">🔒</span>
-            </div>
             <h2>Verification Code</h2>
             <p class="intro-text">Please use the verification code below to complete your authentication. This code is confidential and should not be shared with anyone.</p>
             <div class="otp-container">

@@ -67,14 +67,12 @@ class CMSFileController extends Controller
         if (function_exists('ini_set')) {
             @ini_set('zlib.output_compression', 'Off');
         }
-        if (!app()->runningUnitTests()) {
+        if (!app()->runningInConsole() && !app()->runningUnitTests()) {
             while (ob_get_level() > 0) {
                 @ob_end_clean();
             }
-        } else {
-            while (ob_get_level() > 0 && ob_get_length() > 0) {
-                ob_end_clean();
-            }
+        } elseif (ob_get_level() > 0 && ob_get_length() > 0) {
+            ob_clean();
         }
 
         // 2. Robust MIME type detection
