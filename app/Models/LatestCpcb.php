@@ -20,14 +20,20 @@ class LatestCpcb extends Model
         'title_hi',
         'publish_date',
         'division_id',
+        'file_or_link',
         'file_name',
         'file_name_hi',
+        'url',
         'is_approved',
         'is_published',
         'remarks',
         'publish_remark',
         'created_by',
         'updated_by',
+    ];
+
+    protected $attributes = [
+        'file_or_link' => 'file',
     ];
 
     protected $appends = ['is_approved_desc', 'is_published_desc', 'file_url', 'file_url_hi', 'file_path_en', 'file_path_hi'];

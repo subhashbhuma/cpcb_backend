@@ -39,12 +39,14 @@ class LatestCpcbService
 
     public function create(LatestCpcbDto $latestCpcbDto)
     {
-        if ($latestCpcbDto->file_name) {
+        $fileOrLink = $latestCpcbDto->file_or_link ?: 'file';
+
+        if ($fileOrLink === 'file' && $latestCpcbDto->file_name) {
             $uploaded = $this->uploadFile($latestCpcbDto->file_name, Config::get('file_paths')['LATEST_CPCB_FILE_EN_PATH']);
             $latestCpcbDto->file_name = $uploaded['file_name'];
         }
 
-        if ($latestCpcbDto->file_name_hi) {
+        if ($fileOrLink === 'file' && $latestCpcbDto->file_name_hi) {
             $uploadedHi = $this->uploadFile($latestCpcbDto->file_name_hi, Config::get('file_paths')['LATEST_CPCB_FILE_HI_PATH']);
             $latestCpcbDto->file_name_hi = $uploadedHi['file_name'];
         }
@@ -54,8 +56,10 @@ class LatestCpcbService
             'title_hi' => $latestCpcbDto->title_hi,
             'publish_date' => normalizeDate($latestCpcbDto->publish_date),
             'division_id' => $latestCpcbDto->division_id,
-            'file_name' => $latestCpcbDto->file_name,
-            'file_name_hi' => $latestCpcbDto->file_name_hi,
+            'file_or_link' => $fileOrLink,
+            'file_name' => $fileOrLink === 'file' ? $latestCpcbDto->file_name : null,
+            'file_name_hi' => $fileOrLink === 'file' ? $latestCpcbDto->file_name_hi : null,
+            'url' => $fileOrLink === 'link' ? $latestCpcbDto->url : null,
             'is_approved' => $latestCpcbDto->is_approved,
             'is_published' => $latestCpcbDto->is_published,
             'remarks' => $latestCpcbDto->remarks,
@@ -67,12 +71,14 @@ class LatestCpcbService
 
     public function update(LatestCpcbDto $latestCpcbDto, $id)
     {
-        if ($latestCpcbDto->file_name) {
+        $fileOrLink = $latestCpcbDto->file_or_link ?: 'file';
+
+        if ($fileOrLink === 'file' && $latestCpcbDto->file_name) {
             $uploaded = $this->uploadFile($latestCpcbDto->file_name, Config::get('file_paths')['LATEST_CPCB_FILE_EN_PATH']);
             $latestCpcbDto->file_name = $uploaded['file_name'];
         }
 
-        if ($latestCpcbDto->file_name_hi) {
+        if ($fileOrLink === 'file' && $latestCpcbDto->file_name_hi) {
             $uploadedHi = $this->uploadFile($latestCpcbDto->file_name_hi, Config::get('file_paths')['LATEST_CPCB_FILE_HI_PATH']);
             $latestCpcbDto->file_name_hi = $uploadedHi['file_name'];
         }
@@ -82,6 +88,8 @@ class LatestCpcbService
             'title_hi' => $latestCpcbDto->title_hi,
             'publish_date' => normalizeDate($latestCpcbDto->publish_date),
             'division_id' => $latestCpcbDto->division_id,
+            'file_or_link' => $fileOrLink,
+            'url' => $fileOrLink === 'link' ? $latestCpcbDto->url : null,
             'is_approved' => $latestCpcbDto->is_approved,
             'is_published' => $latestCpcbDto->is_published,
             'remarks' => $latestCpcbDto->remarks,
@@ -90,12 +98,14 @@ class LatestCpcbService
             'updated_by' => $latestCpcbDto->updated_by,
         ];
 
-        if ($latestCpcbDto->file_name) {
-            $data['file_name'] = $latestCpcbDto->file_name;
-        }
+        if ($fileOrLink === 'file') {
+            if ($latestCpcbDto->file_name) {
+                $data['file_name'] = $latestCpcbDto->file_name;
+            }
 
-        if ($latestCpcbDto->file_name_hi) {
-            $data['file_name_hi'] = $latestCpcbDto->file_name_hi;
+            if ($latestCpcbDto->file_name_hi) {
+                $data['file_name_hi'] = $latestCpcbDto->file_name_hi;
+            }
         }
 
         return $this->latestCpcbRepository->update($data, $id);

@@ -23,14 +23,24 @@ class StoreLatestCpcbRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'title' => 'required|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
             'title_hi' => 'required|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
             'publish_date' => 'required|date',
             'division_id' => 'nullable|integer|exists:divisions,id',
-            'file_name' => 'required|file|mimes:pdf|max:51200',
+            'file_or_link' => ['required', 'in:file,link'],
+            'url' => ['nullable', 'string', 'max:2048', 'regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u'],
+            'file_name' => 'nullable|file|mimes:pdf|max:51200',
             'file_name_hi' => 'nullable|file|mimes:pdf|max:51200',
         ];
+
+        if ($this->input('file_or_link', 'file') === 'file') {
+            $rules['file_name'] = 'required|file|mimes:pdf|max:51200';
+        } elseif ($this->input('file_or_link') === 'link') {
+            $rules['url'] = ['required', 'string', 'max:2048', 'regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u'];
+        }
+
+        return $rules;
     }
 
 
@@ -50,6 +60,13 @@ class StoreLatestCpcbRequest extends FormRequest
 
         'division_id.integer' => 'Please select a valid Division.',
         'division_id.exists' => 'Please select a valid Division.',
+
+        'file_or_link.required' => 'Please select File or Link.',
+        'file_or_link.in' => 'Please select a valid option.',
+
+        'url.required' => 'Please enter the URL.',
+        'url.max' => 'The URL must not exceed 2048 characters.',
+        'url.regex' => 'Please enter a valid URL.',
 
         'file_name.required' => 'Please upload the PDF file.',
         'file_name.file' => 'Please select a valid PDF file.',

@@ -373,6 +373,8 @@ class SearchController extends Controller
         $hasMenuId         = $this->cachedHasColumn($tableName, 'menu_id');
         $hasContent        = ($type === 'page') && $this->cachedHasColumn($tableName, 'content');
         $hasContentHi      = ($type === 'page') && $this->cachedHasColumn($tableName, 'content_hi');
+        $hasFileOrLink     = $this->cachedHasColumn($tableName, 'file_or_link');
+        $hasUrl            = $this->cachedHasColumn($tableName, 'url');
 
         // Type-specific reference columns
         $refCol = match ($type) {
@@ -396,6 +398,8 @@ class SearchController extends Controller
         if ($hasMenuId)     $selectCols[] = 'menu_id';
         if ($hasContent)    $selectCols[] = 'content';
         if ($hasContentHi)  $selectCols[] = 'content_hi';
+        if ($hasFileOrLink) $selectCols[] = 'file_or_link';
+        if ($hasUrl)        $selectCols[] = 'url';
         if ($refCol)        $selectCols[] = $refCol;
 
         // PageFile needs file_name columns for its appended file_url_en/file_url_hi accessors
@@ -495,13 +499,17 @@ class SearchController extends Controller
                 $descriptionHi = Str::limit(strip_tags($item->{$descHiCol} ?? ''), 200);
             }
 
-            $fileEn = $item->file_url_en ?? $item->file_path_en ?? null;
-            $fileHi = $item->file_url_hi ?? $item->file_path_hi ?? $fileEn;
+            $isLinkItem = ($type === 'latest_cpcb')
+                && strtolower((string) ($item->file_or_link ?? 'file')) === 'link'
+                && !empty($item->url);
 
-            $enrichedTitle = $type !== 'page'
+            $fileEn = $isLinkItem ? null : ($item->file_url_en ?? $item->file_path_en ?? null);
+            $fileHi = $isLinkItem ? null : ($item->file_url_hi ?? $item->file_path_hi ?? $fileEn);
+
+            $enrichedTitle = ($type !== 'page' && !$isLinkItem)
                 ? PageFileMetaEnricher::appendFileMeta($title, $fileEn)
                 : $title;
-            $enrichedTitleHi = $type !== 'page'
+            $enrichedTitleHi = ($type !== 'page' && !$isLinkItem)
                 ? PageFileMetaEnricher::appendFileMeta($titleHi, $fileHi)
                 : $titleHi;
 
@@ -513,8 +521,10 @@ class SearchController extends Controller
                 'title_hi'        => $enrichedTitleHi,
                 'description'     => $description,
                 'description_hi'  => $descriptionHi,
+                'file_or_link'    => $item->file_or_link ?? null,
+                'link_url'        => $isLinkItem ? $item->url : null,
                 'file_path_en'    => $fileEn,
-                'file_path_hi'    => $item->file_url_hi ?? $item->file_path_hi ?? null,
+                'file_path_hi'    => $isLinkItem ? null : ($item->file_url_hi ?? $item->file_path_hi ?? null),
                 'publish_date'    => $item->publish_date ?? $item->created_at,
                 'url'             => $url,
                 'relevance_score' => $this->calculateRelevance($item, $query, $titleCol, $descCol),

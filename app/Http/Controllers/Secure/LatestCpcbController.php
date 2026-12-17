@@ -46,22 +46,32 @@ class LatestCpcbController extends Controller
         if ($request->ajax()) {
             $records = $this->latestCpcbService->findAll();
             return DataTables::of($records)
+                ->addColumn('type', function ($data) {
+                    return ucfirst($data->file_or_link ?? 'file');
+                })
                 ->addColumn('division_name', function ($data) {
                     return $data->division ? $data->division->title . ' (' . $data->division->title_hi . ')' : '—';
                 })
                 ->addColumn('file_name', function ($data) {
-                    if ($data->file_name) {
+                    if (($data->file_or_link ?? 'file') === 'file' && $data->file_name) {
                         return "<a href=" . generate_file_view_path_for_backend($data->file_url) . " target='_BLANK'>View Document</a>";
                     }
 
-                    return '';
+                    return '—';
                 })
                 ->addColumn('file_name_hi', function ($data) {
-                    if ($data->file_name_hi) {
+                    if (($data->file_or_link ?? 'file') === 'file' && $data->file_name_hi) {
                         return "<a href=" . generate_file_view_path_for_backend($data->file_url_hi) . " target='_BLANK'>View Document</a>";
                     }
 
-                    return '';
+                    return '—';
+                })
+                ->addColumn('url', function ($data) {
+                    if (($data->file_or_link ?? 'file') === 'link' && $data->url) {
+                        return "<a href='" . e($data->url) . "' target='_blank' rel='noopener noreferrer'>View Link</a>";
+                    }
+
+                    return '—';
                 })
                 ->addColumn('action', function ($data) {
                     $button = '';
@@ -80,7 +90,7 @@ class LatestCpcbController extends Controller
                     }
                     return $button;
                 })
-                ->rawColumns(['action', 'file_name', 'file_name_hi'])
+                ->rawColumns(['action', 'file_name', 'file_name_hi', 'url'])
                 ->make(true);
         }
     }
@@ -101,19 +111,22 @@ class LatestCpcbController extends Controller
     public function store(StoreLatestCpcbRequest $request)
     {
         try {
+            $fileOrLink = $request->input('file_or_link', 'file');
             $LatestCpcbDto = new LatestCpcbDto(
                 strip_tags($request->input('title')),
                 strip_tags($request->input('title_hi')),
                 $request->input('publish_date'),
-                $request->file('file_name'),
-                $request->file('file_name_hi'),
+                $request->hasFile('file_name') ? $request->file('file_name') : null,
+                $request->hasFile('file_name_hi') ? $request->file('file_name_hi') : null,
                 0,
                 0,
                 null,
                 $request->input('publish_remark'),
                 auth()->user()->id,
                 auth()->user()->id,
-                $request->input('division_id')
+                $request->input('division_id'),
+                $fileOrLink,
+                $request->filled('url') ? strip_tags($request->input('url')) : null
             );
 
             $result = $this->latestCpcbService->create($LatestCpcbDto);
@@ -173,6 +186,7 @@ class LatestCpcbController extends Controller
     public function update(UpdateLatestCpcbRequest $request, LatestCpcb $latestCpcb)
     {
         try {
+            $fileOrLink = $request->input('file_or_link', 'file');
             $LatestCpcbDto = new LatestCpcbDto(
                 strip_tags($request->input('title')),
                 strip_tags($request->input('title_hi')),
@@ -185,7 +199,9 @@ class LatestCpcbController extends Controller
                 null,
                 $latestCpcb->created_by,
                 auth()->user()->id,
-                $request->input('division_id')
+                $request->input('division_id'),
+                $fileOrLink,
+                $request->filled('url') ? strip_tags($request->input('url')) : null
             );
 
             $updated = $this->latestCpcbService->update($LatestCpcbDto, $latestCpcb->id);
@@ -255,7 +271,10 @@ class LatestCpcbController extends Controller
                 strip_tags($request->input('remarks')) ?? null,
                 $latestCpcb->publish_remark,
                 $latestCpcb->created_by,
-                auth()->user()->id
+                auth()->user()->id,
+                $latestCpcb->division_id,
+                $latestCpcb->file_or_link ?? 'file',
+                $latestCpcb->url
             );
 
             $updated = $this->latestCpcbService->approve($LatestCpcbDto, $latestCpcb->id);
@@ -302,7 +321,10 @@ class LatestCpcbController extends Controller
                 $remarks,
                 $publishRemark,
                 $latestCpcb->created_by,
-                auth()->id()
+                auth()->id(),
+                $latestCpcb->division_id,
+                $latestCpcb->file_or_link ?? 'file',
+                $latestCpcb->url
             );
             $updated = $this->latestCpcbService->publish($LatestCpcbDto, $latestCpcb->id);
 

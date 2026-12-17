@@ -15,12 +15,14 @@ class PublicCpcbResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $fileEn = $this->file_path_en;
-        $fileHi = $this->file_path_hi ?: $fileEn;
+        $fileOrLink = $this->file_or_link ?: 'file';
+        $isLink = strtolower((string) $fileOrLink) === 'link';
+        $fileEn = $isLink ? null : $this->file_path_en;
+        $fileHi = $isLink ? null : ($this->file_path_hi ?: $fileEn);
 
         return [
-            'title'        => PageFileMetaEnricher::appendFileMeta($this->title, $fileEn),
-            'title_hi'     => PageFileMetaEnricher::appendFileMeta($this->title_hi, $fileHi),
+            'title'        => $isLink ? $this->title : PageFileMetaEnricher::appendFileMeta($this->title, $fileEn),
+            'title_hi'     => $isLink ? $this->title_hi : PageFileMetaEnricher::appendFileMeta($this->title_hi, $fileHi),
             'publish_date' => $this->publish_date,
             'division_id'  => $this->division_id,
             'division'     => $this->division ? [
@@ -30,10 +32,12 @@ class PublicCpcbResource extends JsonResource
             ] : null,
             'updated_at'   => $this->updated_at,
             'publish_remark' => $this->publish_remark,
-            'file_detail_en' => getFileMeta($this->file_url),
-            'file_detail_hi' => getFileMeta($this->file_url_hi),
-            'file_path_en' => $this->file_path_en,
-            'file_path_hi' => $this->file_path_hi,
+            'file_or_link' => $fileOrLink,
+            'url'          => $isLink ? $this->url : null,
+            'file_detail_en' => (!$isLink && $this->file_name) ? getFileMeta($this->file_url) : null,
+            'file_detail_hi' => (!$isLink && $this->file_name_hi) ? getFileMeta($this->file_url_hi) : null,
+            'file_path_en' => $fileEn,
+            'file_path_hi' => $isLink ? null : $this->file_path_hi,
         ];
     }
 }

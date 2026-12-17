@@ -22,11 +22,13 @@
                             <thead>
                                 <tr>
                                     <th>Sl. No.</th>
+                                    <th>Type</th>
                                     <th>Title</th>
                                     <th>Division</th>
                                     <th>Publish Date</th>
                                     <th>File (English)</th>
                                     <th>File (हिंदी)</th>
+                                    <th>URL</th>
                                     <th>Is Approved</th>
                                     <th>Is Published</th>
                                     <th>Actions</th>
@@ -71,6 +73,10 @@
                     }
                 },
                 {
+                    data: 'type',
+                    name: 'file_or_link'
+                },
+                {
                     data: 'title',
                     name: 'title'
                 },
@@ -90,6 +96,10 @@
                 {
                     data: 'file_name_hi',
                     name: 'file_name_hi'
+                },
+                {
+                    data: 'url',
+                    name: 'url'
                 },
                 {
                     data: null,

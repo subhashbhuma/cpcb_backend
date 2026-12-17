@@ -30,29 +30,48 @@
                             <label class="form-label"><strong>Publish Date:</strong></label>
                             <p class="mb-0">{{ $data->publish_date ?? '—' }}</p>
                         </div>
-                        <div class="col-md-6 col-12 card py-2 bg-light mb-3">
-                            <label class="form-label"><strong>File (English):</strong></label>
-                            <p class="mb-0">
-                                @if($data->file_name)
-                                    <a href="{{ generate_file_view_path_for_backend($data->file_url) }}" target="_blank">View
-                                        Document</a>
-                                @else
-                                    <span class="text-muted">No file uploaded.</span>
-                                @endif
-                            </p>
-                        </div>
 
                         <div class="col-md-6 col-12 card py-2 bg-light mb-3">
-                            <label class="form-label"><strong>File (Hindi):</strong></label>
-                            <p class="mb-0">
-                                @if($data->file_name_hi)
-                                    <a href="{{ generate_file_view_path_for_backend($data->file_url_hi) }}" target="_blank">View
-                                        Document</a>
-                                @else
-                                    <span class="text-muted">No file uploaded.</span>
-                                @endif
-                            </p>
+                            <label class="form-label"><strong>Type:</strong></label>
+                            <p class="mb-0">{{ ucfirst($data->file_or_link ?: 'file') }}</p>
                         </div>
+
+                        @if (($data->file_or_link ?: 'file') === 'file')
+                            <div class="col-md-6 col-12 card py-2 bg-light mb-3">
+                                <label class="form-label"><strong>File (English):</strong></label>
+                                <p class="mb-0">
+                                    @if($data->file_name)
+                                        <a href="{{ generate_file_view_path_for_backend($data->file_url) }}" target="_blank">View
+                                            Document</a>
+                                    @else
+                                        <span class="text-muted">No file uploaded.</span>
+                                    @endif
+                                </p>
+                            </div>
+
+                            <div class="col-md-6 col-12 card py-2 bg-light mb-3">
+                                <label class="form-label"><strong>File (Hindi):</strong></label>
+                                <p class="mb-0">
+                                    @if($data->file_name_hi)
+                                        <a href="{{ generate_file_view_path_for_backend($data->file_url_hi) }}" target="_blank">View
+                                            Document</a>
+                                    @else
+                                        <span class="text-muted">No file uploaded.</span>
+                                    @endif
+                                </p>
+                            </div>
+                        @elseif ($data->file_or_link === 'link')
+                            <div class="col-md-6 col-12 card py-2 bg-light mb-3">
+                                <label class="form-label"><strong>URL:</strong></label>
+                                <p class="mb-0">
+                                    @if($data->url)
+                                        <a href="{{ $data->url }}" target="_blank" rel="noopener noreferrer">{{ $data->url }}</a>
+                                    @else
+                                        <span class="text-muted">No URL provided.</span>
+                                    @endif
+                                </p>
+                            </div>
+                        @endif
 
 
                         <div class="col-md-6 col-12 mb-3 card py-2 bg-light">

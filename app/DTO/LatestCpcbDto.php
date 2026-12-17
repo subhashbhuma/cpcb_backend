@@ -8,8 +8,10 @@ class LatestCpcbDto
     public $title_hi;
     public $publish_date;
     public $division_id;
+    public $file_or_link;
     public $file_name;
     public $file_name_hi;
+    public $url;
     public $is_approved;
     public $is_published;
     public $remarks;
@@ -29,14 +31,18 @@ class LatestCpcbDto
         $publish_remark = null,
         $created_by,
         $updated_by = null,
-        $division_id = null
+        $division_id = null,
+        $file_or_link = 'file',
+        $url = null
     ) {
         $this->title = $title;
         $this->title_hi = $title_hi;
         $this->publish_date = $publish_date;
         $this->division_id = $division_id;
+        $this->file_or_link = $file_or_link ?: 'file';
         $this->file_name = $file_name;
         $this->file_name_hi = $file_name_hi;
+        $this->url = $url;
         $this->is_approved = $is_approved;
         $this->is_published = $is_published;
         $this->remarks = $remarks;
