@@ -2,10 +2,12 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\HasDirectionCategoryRules;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDirectionRequest extends FormRequest
 {
+    use HasDirectionCategoryRules;
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -21,7 +23,7 @@ class StoreDirectionRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        return array_merge([
             'direction_act_type_id' => 'required|integer|exists:direction_act_types,id',
             'title' => 'required|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
             'title_hi' => 'required|string|max:255|regex:/^[\p{L}\p{N}\p{M}\s\.\,\-_&\(\)\:\;\'’"\/@#\$%?!\+=\[\]\*।॥–—]*$/u',
@@ -30,15 +32,14 @@ class StoreDirectionRequest extends FormRequest
             'file_name_hi' => 'nullable|file|mimes:pdf|max:51200',
             'direction_state_id' => 'required|array|min:1',
             'direction_state_id.*' => 'required|integer|exists:direction_states,id',
-            'direction_category_id' => 'required|integer|exists:direction_categories,id',
             'direction_issued_to_id' => 'required|array|min:1',
             'direction_issued_to_id.*' => 'required|integer|exists:direction_issued_tos,id',
-        ];
+        ], $this->directionCategoryRules());
     }
 
     public function messages(): array
 {
-    return [
+    return array_merge([
         'direction_act_type_id.required' => 'Please select the Direction Act Type.',
         'direction_act_type_id.integer' => 'Please select a valid Direction Act Type.',
         'direction_act_type_id.exists' => 'Please select a valid Direction Act Type.',
@@ -70,16 +71,12 @@ class StoreDirectionRequest extends FormRequest
         'direction_state_id.*.integer' => 'Please select a valid State.',
         'direction_state_id.*.exists' => 'One or more selected States are invalid.',
 
-        'direction_category_id.required' => 'Please select the Direction Category.',
-        'direction_category_id.integer' => 'Please select a valid Direction Category.',
-        'direction_category_id.exists' => 'Please select a valid Direction Category.',
-
         'direction_issued_to_id.required' => 'Please select at least one Issued To option.',
         'direction_issued_to_id.array' => 'Please select a valid Issued To option.',
         'direction_issued_to_id.min' => 'Please select at least one Issued To option.',
         'direction_issued_to_id.*.required' => 'Please select an Issued To option.',
         'direction_issued_to_id.*.integer' => 'Please select a valid Issued To option.',
         'direction_issued_to_id.*.exists' => 'One or more selected Issued To options are invalid.',
-    ];
+    ], $this->directionCategoryMessages());
 }
 }

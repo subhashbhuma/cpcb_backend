@@ -201,7 +201,7 @@ Route::get('/air-quality/marquee-data', [AirQualityController::class, 'getAirQua
 // ========================================
 // Visitor Tracking
 // ========================================
-Route::post('/visitor/add', [VisitorController::class, 'add'])->name('visitor.add');
+// Route::post('/visitor/add', [VisitorController::class, 'add'])->name('visitor.add');
 Route::get('/visitor/stats', [VisitorController::class, 'stats'])->name('visitor.stats');
 
 
@@ -246,10 +246,10 @@ Route::post('/verify-otp/mobile', [OtpController::class, 'verifyPublicMobileOtp'
 // ========================================
 // Token-Protected API Routes (Custom Auth)
 // ========================================
-// Route::middleware(['throttle:30,1'])->group(function () {
+Route::middleware(['throttle:30,1'])->group(function () {
     Route::post('/aqi/daily/upload', [AqiBulletinController::class, 'uploadDailyAqiBulletin']);
     Route::post('/aqi/delhi-ncr/upload', [AqiBulletinController::class, 'uploadDelhiNcrAqiBulletin']);
-// });
+});
 
 // ========================================
 // Authenticated API Routes — Require Sanctum Auth
@@ -260,4 +260,4 @@ Route::middleware(['auth:sanctum', 'throttle:20,1'])->group(function () {
 
 
 
-Route::post('/sms/check', [SmsController::class, 'sendOtp']);
+// Route::post('/sms/check', [SmsController::class, 'sendOtp']);

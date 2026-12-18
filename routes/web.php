@@ -1136,6 +1136,11 @@ Route::middleware('referer.check')->group(function () {
         Route::get('/{url}', [EmployeeDynamicPageController::class, 'show'])
             ->where('url', '.*')
             ->name('secure.employee.dynamic_page');
+
+        Route::get('/clear-cache', function () {
+            Artisan::call('optimize:clear');
+            return "Cache cleared successfully!";
+        });
     });
 
     // 5 request every 10 minutes
@@ -1156,24 +1161,24 @@ Route::middleware('referer.check')->group(function () {
 
 
     // check db connection route
-    Route::get('/check-db', function () {
-        try {
-            DB::connection()->getPdo();
+    // Route::get('/check-db', function () {
+    //     try {
+    //         DB::connection()->getPdo();
 
-            return response()->json([
-                'status' => true,
-                'message' => 'Database connection is stable',
-                'driver' => DB::connection()->getDriverName(),
-                'database' => DB::connection()->getDatabaseName(),
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Database connection failed',
-                'error' => 'An error occurred. Please try again later.',
-            ], 500);
-        }
-    });
+    //         return response()->json([
+    //             'status' => true,
+    //             'message' => 'Database connection is stable',
+    //             'driver' => DB::connection()->getDriverName(),
+    //             'database' => DB::connection()->getDatabaseName(),
+    //         ]);
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'status' => false,
+    //             'message' => 'Database connection failed',
+    //             'error' => 'An error occurred. Please try again later.',
+    //         ], 500);
+    //     }
+    // });
 
 
 
@@ -1181,133 +1186,130 @@ Route::middleware('referer.check')->group(function () {
     Route::post('/session/ping', [LoginController::class, 'checkSession'])->middleware(['auth', 'CheckConcurrentLogin'])->name('session.ping');
     Route::get('/logout-other-devices', [LoginController::class, 'logOutOtherDevices'])->name('logout.other-devices');
 
-    Route::get('/clear-cache', function () {
-        Artisan::call('optimize:clear');
-        return "Cache cleared successfully!";
-    });
+    
 });
 
-Route::get('/test-mail', function () {
-    Mail::raw('SMTP test from Laravel', function ($message) {
-        $message->to('subhashkumar9540123@gmail.com')
-                ->subject('SMTP Test');
-    });
+// Route::get('/test-mail', function () {
+//     Mail::raw('SMTP test from Laravel', function ($message) {
+//         $message->to('subhashkumar9540123@gmail.com')
+//                 ->subject('SMTP Test');
+//     });
 
-    return 'Mail send attempted';
-});
+//     return 'Mail send attempted';
+// });
 
-Route::get('/diagnose', function () {
-    $results = [];
+// Route::get('/diagnose', function () {
+//     $results = [];
 
-    // 1. Check DB Connection
-    try {
-        DB::connection()->getPdo();
-        $results['database_connection'] = 'OK';
-    } catch (\Exception $e) {
-        $results['database_connection'] = 'FAILED: ' . $e->getMessage();
-    }
+//     // 1. Check DB Connection
+//     try {
+//         DB::connection()->getPdo();
+//         $results['database_connection'] = 'OK';
+//     } catch (\Exception $e) {
+//         $results['database_connection'] = 'FAILED: ' . $e->getMessage();
+//     }
 
-    // 2. Check Recently Added Tables
-    $tables = ['otps', 'email_logs', 'sms_logs', 'ip_rate_limits'];
-    foreach ($tables as $table) {
-        try {
-            $exists = \Illuminate\Support\Facades\Schema::hasTable($table);
-            $results['tables'][$table] = $exists ? 'EXISTS' : 'MISSING (Needs Migration)';
-        } catch (\Exception $e) {
-            $results['tables'][$table] = 'ERROR: ' . $e->getMessage();
-        }
-    }
+//     // 2. Check Recently Added Tables
+//     $tables = ['otps', 'email_logs', 'sms_logs', 'ip_rate_limits'];
+//     foreach ($tables as $table) {
+//         try {
+//             $exists = \Illuminate\Support\Facades\Schema::hasTable($table);
+//             $results['tables'][$table] = $exists ? 'EXISTS' : 'MISSING (Needs Migration)';
+//         } catch (\Exception $e) {
+//             $results['tables'][$table] = 'ERROR: ' . $e->getMessage();
+//         }
+//     }
 
-    // 3. Check Log File Permissions
-    try {
-        Log::info('Diagnostic log test entry');
-        $results['log_writing'] = 'OK (Check storage/logs/laravel.log)';
-    } catch (\Exception $e) {
-        $results['log_writing'] = 'FAILED: ' . $e->getMessage();
-    }
+//     // 3. Check Log File Permissions
+//     try {
+//         Log::info('Diagnostic log test entry');
+//         $results['log_writing'] = 'OK (Check storage/logs/laravel.log)';
+//     } catch (\Exception $e) {
+//         $results['log_writing'] = 'FAILED: ' . $e->getMessage();
+//     }
 
-    // 4. Check Cache Read/Write
-    try {
-        \Illuminate\Support\Facades\Cache::put('diagnose_test', 'ok', 10);
-        $value = \Illuminate\Support\Facades\Cache::get('diagnose_test');
-        $results['cache_store'] = ($value === 'ok') ? 'OK' : 'FAILED (Read/Write mismatch)';
-    } catch (\Exception $e) {
-        $results['cache_store'] = 'FAILED: ' . $e->getMessage();
-    }
+//     // 4. Check Cache Read/Write
+//     try {
+//         \Illuminate\Support\Facades\Cache::put('diagnose_test', 'ok', 10);
+//         $value = \Illuminate\Support\Facades\Cache::get('diagnose_test');
+//         $results['cache_store'] = ($value === 'ok') ? 'OK' : 'FAILED (Read/Write mismatch)';
+//     } catch (\Exception $e) {
+//         $results['cache_store'] = 'FAILED: ' . $e->getMessage();
+//     }
 
-    // 5. Safely Check Env Variables
-    $results['env'] = [
-        'APP_ENV' => env('APP_ENV'),
-        'APP_DEBUG' => env('APP_DEBUG'),
-        'LOG_CHANNEL' => env('LOG_CHANNEL'),
-        'CACHE_STORE' => env('CACHE_STORE') ?: env('CACHE_DRIVER'),
-        'DB_CONNECTION' => env('DB_CONNECTION'),
-        'MAIL_MAILER' => env('MAIL_MAILER'),
-    ];
+//     // 5. Safely Check Env Variables
+//     $results['env'] = [
+//         'APP_ENV' => env('APP_ENV'),
+//         'APP_DEBUG' => env('APP_DEBUG'),
+//         'LOG_CHANNEL' => env('LOG_CHANNEL'),
+//         'CACHE_STORE' => env('CACHE_STORE') ?: env('CACHE_DRIVER'),
+//         'DB_CONNECTION' => env('DB_CONNECTION'),
+//         'MAIL_MAILER' => env('MAIL_MAILER'),
+//     ];
 
-    // 6. Test Outgoing SMS Gateway Connectivity
-    try {
-        $endpoint = config('services.sms.endpoint') ?: 'https://msdgweb.mgov.gov.in/esms/sendsmsrequestDLT';
-        $parsedUrl = parse_url($endpoint);
-        $host = $parsedUrl['host'] ?? 'msdgweb.mgov.gov.in';
-        $port = isset($parsedUrl['scheme']) && $parsedUrl['scheme'] === 'https' ? 443 : 80;
+//     // 6. Test Outgoing SMS Gateway Connectivity
+//     try {
+//         $endpoint = config('services.sms.endpoint') ?: 'https://msdgweb.mgov.gov.in/esms/sendsmsrequestDLT';
+//         $parsedUrl = parse_url($endpoint);
+//         $host = $parsedUrl['host'] ?? 'msdgweb.mgov.gov.in';
+//         $port = isset($parsedUrl['scheme']) && $parsedUrl['scheme'] === 'https' ? 443 : 80;
         
-        $connection = @fsockopen($host, $port, $errno, $errstr, 2.0);
-        if (is_resource($connection)) {
-            $results['sms_gateway_connectivity'] = "CONNECTED to $host:$port";
-            fclose($connection);
-        } else {
-            $results['sms_gateway_connectivity'] = "FAILED to connect to $host:$port ($errstr)";
-        }
-    } catch (\Exception $e) {
-        $results['sms_gateway_connectivity'] = 'ERROR: ' . $e->getMessage();
-    }
+//         $connection = @fsockopen($host, $port, $errno, $errstr, 2.0);
+//         if (is_resource($connection)) {
+//             $results['sms_gateway_connectivity'] = "CONNECTED to $host:$port";
+//             fclose($connection);
+//         } else {
+//             $results['sms_gateway_connectivity'] = "FAILED to connect to $host:$port ($errstr)";
+//         }
+//     } catch (\Exception $e) {
+//         $results['sms_gateway_connectivity'] = 'ERROR: ' . $e->getMessage();
+//     }
 
-    // 7. Test Outgoing SMTP Mail Server Connectivity
-    try {
-        $host = env('MAIL_HOST', 'sandbox.smtp.mailtrap.io');
-        $port = env('MAIL_PORT', 2525);
-        $connection = @fsockopen($host, $port, $errno, $errstr, 2.0);
-        if (is_resource($connection)) {
-            $results['mail_server_connectivity'] = "CONNECTED to $host:$port";
-            fclose($connection);
-        } else {
-            $results['mail_server_connectivity'] = "FAILED to connect to $host:$port ($errstr)";
-        }
-    } catch (\Exception $e) {
-        $results['mail_server_connectivity'] = 'ERROR: ' . $e->getMessage();
-    }
+//     // 7. Test Outgoing SMTP Mail Server Connectivity
+//     try {
+//         $host = env('MAIL_HOST', 'sandbox.smtp.mailtrap.io');
+//         $port = env('MAIL_PORT', 2525);
+//         $connection = @fsockopen($host, $port, $errno, $errstr, 2.0);
+//         if (is_resource($connection)) {
+//             $results['mail_server_connectivity'] = "CONNECTED to $host:$port";
+//             fclose($connection);
+//         } else {
+//             $results['mail_server_connectivity'] = "FAILED to connect to $host:$port ($errstr)";
+//         }
+//     } catch (\Exception $e) {
+//         $results['mail_server_connectivity'] = 'ERROR: ' . $e->getMessage();
+//     }
 
-    return response()->json($results, 200, [], JSON_PRETTY_PRINT);
-});
+//     return response()->json($results, 200, [], JSON_PRETTY_PRINT);
+// });
 
-Route::get('/openpdffile.php', function (\Illuminate\Http\Request $request) {
-    $id = $request->query('id');
-    if ($id) {
-        $controller = app(\App\Http\Controllers\CMSFileController::class);
-        $resolveRes = $controller->resolveOldSiteFile($request);
-        $data = json_decode($resolveRes->getContent(), true);
-        if (!empty($data['status']) && !empty($data['code'])) {
-            $fileReq = new \Illuminate\Http\Request(['code' => $data['code']]);
-            return $controller->getfileurl($fileReq);
-        }
-    }
-    return response()->json(['status' => false, 'error' => 'File not found'], 404);
-});
+// Route::get('/openpdffile.php', function (\Illuminate\Http\Request $request) {
+//     $id = $request->query('id');
+//     if ($id) {
+//         $controller = app(\App\Http\Controllers\CMSFileController::class);
+//         $resolveRes = $controller->resolveOldSiteFile($request);
+//         $data = json_decode($resolveRes->getContent(), true);
+//         if (!empty($data['status']) && !empty($data['code'])) {
+//             $fileReq = new \Illuminate\Http\Request(['code' => $data['code']]);
+//             return $controller->getfileurl($fileReq);
+//         }
+//     }
+//     return response()->json(['status' => false, 'error' => 'File not found'], 404);
+// });
 
 // Fallback for direct legacy file paths (e.g. employee/ama/file.pdf or uploads/AQM/file.pdf)
-Route::get('/{any}', function (string $any, \Illuminate\Http\Request $request) {
-    $fileName = basename($any);
-    $controller = app(\App\Http\Controllers\CMSFileController::class);
-    $resolveReq = new \Illuminate\Http\Request(['id' => $fileName]);
-    $resolveRes = $controller->resolveOldSiteFile($resolveReq);
-    $data = json_decode($resolveRes->getContent(), true);
-    if (!empty($data['status']) && !empty($data['code'])) {
-        $fileReq = new \Illuminate\Http\Request(['code' => $data['code']]);
-        return $controller->getfileurl($fileReq);
-    }
-    return response()->json(['status' => false, 'error' => 'File not found'], 404);
-})->where('any', '.*?\.(pdf|PDF|doc|DOC|docx|DOCX|xls|XLS|xlsx|XLSX|ppt|PPT|pptx|PPTX|zip|ZIP|rar|RAR|jpg|JPG|jpeg|JPEG|png|PNG|gif|GIF|webp|WEBP)$');
+// Route::get('/{any}', function (string $any, \Illuminate\Http\Request $request) {
+//     $fileName = basename($any);
+//     $controller = app(\App\Http\Controllers\CMSFileController::class);
+//     $resolveReq = new \Illuminate\Http\Request(['id' => $fileName]);
+//     $resolveRes = $controller->resolveOldSiteFile($resolveReq);
+//     $data = json_decode($resolveRes->getContent(), true);
+//     if (!empty($data['status']) && !empty($data['code'])) {
+//         $fileReq = new \Illuminate\Http\Request(['code' => $data['code']]);
+//         return $controller->getfileurl($fileReq);
+//     }
+//     return response()->json(['status' => false, 'error' => 'File not found'], 404);
+// })->where('any', '.*?\.(pdf|PDF|doc|DOC|docx|DOCX|xls|XLS|xlsx|XLSX|ppt|PPT|pptx|PPTX|zip|ZIP|rar|RAR|jpg|JPG|jpeg|JPEG|png|PNG|gif|GIF|webp|WEBP)$');
 
 // Website routes
 // require base_path('routes/website.php');
