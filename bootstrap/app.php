@@ -53,9 +53,9 @@ return Application::configure(basePath: dirname(__DIR__))
             \Spatie\Csp\AddCspHeaders::class,
         ]);
 
-        $middleware->api(append: [
-            \App\Http\Middleware\CacheResponse::class,
-        ]);
+        // $middleware->api(append: [
+        //     \App\Http\Middleware\CacheResponse::class,
+        // ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
